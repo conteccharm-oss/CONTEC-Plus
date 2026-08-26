@@ -1740,13 +1740,32 @@
       <div id="match-exclude-mgmt" style="margin-bottom:26px;"></div>
 
       <div class="sec-title">🛰️ 우주산업 용어 관리</div>
-      <div style="font-size:12px;color:var(--text-hint);margin-bottom:14px;line-height:1.6;">기본 용어에 더해 회사에서 쓰는 용어를 직접 추가할 수 있습니다. 추가한 용어는 다음 날 출제 풀에 포함됩니다.<br><b style="color:rgba(255,255,255,0.6);">뜻(짧게)</b>은 카드에 표시되므로 <b style="color:var(--gold);">12자 이내</b>로 써주세요.</div>
+      <div style="font-size:12px;color:var(--text-hint);margin-bottom:14px;line-height:1.6;">출제되는 <b style="color:rgba(255,255,255,0.6);">전체 용어</b>를 여기서 보고 고칠 수 있습니다. 용어마다 <b style="color:#00eeff;">수정</b>·<b style="color:#ff6b6b;">끄기</b>가 가능하고, 끈 용어는 출제되지 않습니다.<br><b style="color:rgba(255,255,255,0.6);">뜻(짧게)</b>은 카드에 표시되므로 <b style="color:var(--gold);">12자 이내</b>로 써주세요.<br><b style="color:var(--gold);">⚠️ 용어를 켜고 끄거나 추가·삭제하면 그날 아직 도전하지 않은 직원의 판이 바뀝니다.</b> 되도록 업무 시작 전에 정리해주세요. (뜻·설명만 고치는 것은 언제 해도 안전합니다)</div>
       <div class="card" style="margin-bottom:14px;">
-        <input type="text" id="match-add-term" placeholder="용어 (예: 페어링)" maxlength="20" style="width:100%;padding:9px 12px;margin-bottom:7px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;outline:none;">
-        <input type="text" id="match-add-short" placeholder="뜻 (짧게, 12자 이내 · 카드에 표시)" maxlength="16" style="width:100%;padding:9px 12px;margin-bottom:7px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;outline:none;">
-        <textarea id="match-add-desc" placeholder="자세한 설명 (짝을 맞추면 표시되는 학습 문장)" maxlength="120" rows="2" style="width:100%;padding:9px 12px;margin-bottom:9px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;outline:none;resize:vertical;"></textarea>
+        <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:9px;">➕ 우리 회사 용어 추가</div>
+        <input type="text" id="match-add-term" placeholder="용어 (예: 페어링)" maxlength="20" style="width:100%;box-sizing:border-box;padding:9px 12px;margin-bottom:7px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;outline:none;">
+        <input type="text" id="match-add-short" placeholder="뜻 (짧게, 12자 이내 · 카드에 표시)" maxlength="16" style="width:100%;box-sizing:border-box;padding:9px 12px;margin-bottom:7px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;outline:none;">
+        <textarea id="match-add-desc" placeholder="자세한 설명 (짝을 맞추면 표시되는 학습 문장)" maxlength="120" rows="2" style="width:100%;box-sizing:border-box;padding:9px 12px;margin-bottom:9px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;outline:none;resize:vertical;"></textarea>
         <button onclick="addMatchTerm()" class="btn-main" style="background:linear-gradient(135deg,#00b8d4,#00c853);">➕ 용어 추가</button>
       </div>
+      <!-- 여러 개 한 번에 붙여넣기 (엑셀/메모장에서 복사) -->
+      <div class="card" style="margin-bottom:14px;">
+        <div onclick="toggleMatchBulk()" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+          <div style="font-size:12px;font-weight:700;color:#fff;">📋 여러 개 한 번에 붙여넣기</div>
+          <span id="match-bulk-arrow" style="font-size:12px;color:#00eeff;">▾</span>
+        </div>
+        <div id="match-bulk-wrap" style="display:none;margin-top:10px;">
+          <div style="font-size:11px;color:var(--text-hint);line-height:1.7;margin-bottom:8px;">
+            한 줄에 용어 하나씩, <b style="color:#00eeff;">용어 | 짧은뜻 | 설명</b> 순서로 넣어주세요.<br>
+            엑셀에서 3칸으로 만들어 복사해 붙여넣어도 됩니다(탭 구분).<br>
+            이미 있는 용어와 형식이 안 맞는 줄은 자동으로 건너뜁니다.
+          </div>
+          <textarea id="match-bulk-text" rows="7" placeholder="페어링 | 위성을 감싼 덮개 | 발사 중 공기 마찰에서 위성을 지키는 로켓 앞부분 덮개.&#10;단분리 | 다 쓴 로켓단 분리 | 연료를 소모한 하단 로켓을 떼어내는 과정." style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:9px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:12px;line-height:1.6;outline:none;resize:vertical;"></textarea>
+          <button onclick="addMatchTermsBulk()" class="btn-main" style="background:linear-gradient(135deg,#7c4dff,#00b8d4);">📥 한꺼번에 추가</button>
+          <div id="match-bulk-result" style="font-size:11px;line-height:1.7;margin-top:9px;"></div>
+        </div>
+      </div>
+      <input type="text" id="match-term-search" oninput="renderMatchTermAdmin()" placeholder="🔍 용어·뜻으로 검색" style="width:100%;box-sizing:border-box;padding:9px 12px;margin-bottom:10px;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;outline:none;">
       <div id="match-term-list"></div>
     </div>
   </div>
@@ -1937,12 +1956,12 @@
           <div id="mm-today-label" style="font-size:11px;color:var(--text-hint);margin-top:4px;">불러오는 중...</div>
         </div>
         <div style="background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);border-radius:12px;padding:11px 13px;margin-bottom:1rem;font-size:11px;color:var(--text-sub);line-height:1.9;">
-          🔍 시작하면 <b style="color:#00eeff;">3초간 전체 공개</b> — 그동안 외우세요<br>
+          🔍 스테이지마다 <b style="color:#00eeff;">전체 공개 10 → 15 → 20초</b> — 그동안 외우세요<br>
           🃏 카드를 뒤집어 <b style="color:#00eeff;">용어</b>와 <b style="color:var(--purple);">뜻</b>을 짝지으세요<br>
           🚀 스테이지 3개 (6짝 → 8짝 → 10짝) · 시간 안에 클리어<br>
           🏆 남은 시간 + 정확도로 점수 · <b style="color:var(--gold);">하루 1회</b> 도전
         </div>
-        <div style="font-size:10px;color:var(--text-hint);text-align:center;margin-bottom:1rem;line-height:1.6;">※ 카드 배치는 <b style="color:rgba(255,255,255,0.6);">모든 직원이 매일 동일</b>합니다 (운 아닌 실력 승부)</div>
+        <div style="font-size:10px;color:var(--text-hint);text-align:center;margin-bottom:1rem;line-height:1.6;">※ 출제 용어와 카드 배치는 <b style="color:rgba(255,255,255,0.6);">사람마다 다르게</b> 나옵니다<br>(새로고침해도 오늘 내 문제는 그대로예요)</div>
         <button id="mm-start-btn" onclick="startMatchCountdown()" class="btn-main" style="background:linear-gradient(135deg,#00b8d4,#00c853);font-size:16px;font-weight:800;box-shadow:0 0 20px rgba(0,200,255,0.35);">🚀 도전 시작!</button>
       </div>
       <div class="sec-title" style="margin-top:1rem;">🏆 이달 랭킹</div>
@@ -1960,6 +1979,8 @@
       <div class="mm-stage-dots" id="mm-stage-dots"></div>
       <div class="mm-grid" id="mm-grid"></div>
       <div class="mm-learn info" id="mm-learn">카드를 뒤집어 용어와 뜻을 짝지으세요</div>
+      <!-- 전체 공개 시간이 남았을 때만 보이는 건너뛰기 버튼 -->
+      <button id="mm-peek-skip" onclick="mmEndPeek()" style="display:none;width:100%;padding:11px;margin-bottom:8px;background:linear-gradient(135deg,#00b8d4,#00c853);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 0 16px rgba(0,200,255,0.3);">✅ 다 외웠어요! 바로 시작</button>
       <button onclick="quitMatchGame()" style="width:100%;padding:9px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text-hint);font-size:12px;font-family:inherit;cursor:pointer;">포기하고 나가기</button>
     </div>
 
@@ -3569,14 +3590,16 @@ function quitTypingGame(){
 // ══════════════════════════════════════════════════════════════
 //  MEMORY MATCH — 우주 용어 매치 (기억력 + 우주산업 학습)
 //  · 용어 카드 ↔ 뜻 카드를 짝짓는 신경쇠약 게임
-//  · 카드 배치는 '날짜 시드' 기반이라 그날 모든 직원이 동일한 판을 받는다 (운 배제)
+//  · 출제 용어와 카드 배치는 '사번 + 날짜 시드' 기반 — 릴레이퀴즈처럼 직원마다 다른 판을 받는다.
+//    시드가 고정이라 새로고침·기기 변경에도 그날 자기 판은 동일하다 (마음에 들 때까지 다시 뽑기 불가)
 //  · 점수는 typing_scores 가 아니라 공통 테이블 game_scores(game_key='match') 에 저장
 //    → 앞으로 게임을 교체할 때 DB 작업(DDL) 없이 코드만 추가하면 됨. supabase/game_scores.sql 참고
 // ══════════════════════════════════════════════════════════════
 
 // t: 용어(카드 앞면) / s: 짧은 뜻(카드 앞면, 12자 내외) / d: 자세한 설명(짝 맞추면 노출)
-const _MM_TERMS=[
-  // ── 궤도 · 위성 ──
+//   카테고리(cat)로 묶어두면 관리자 화면에서 71개를 분야별로 훑어보고 켜고 끌 수 있다.
+const _MM_TERM_GROUPS=[
+  {cat:'궤도 · 위성', items:[
   {t:'LEO (저궤도)',s:'고도 2,000km 이하',d:'지구 상공 200~2,000km 궤도. 지연이 짧고 발사비가 낮아 관측·통신위성이 가장 많이 쓴다.'},
   {t:'GEO (정지궤도)',s:'지구 자전과 같은 속도',d:'고도 약 35,786km. 지상에서 한 점에 멈춘 듯 보여 방송·기상위성에 쓰인다.'},
   {t:'SSO (태양동기)',s:'매일 같은 지방시 통과',d:'항상 같은 태양 각도로 촬영해 시기가 다른 영상끼리 비교하기 좋은 극궤도.'},
@@ -3589,7 +3612,8 @@ const _MM_TERMS=[
   {t:'자세제어',s:'위성이 향할 방향 조정',d:'반작용휠·추력기로 위성 자세를 유지·변경해 안테나와 카메라를 원하는 곳에 겨눈다.'},
   {t:'군집위성',s:'여러 대를 한 팀으로',d:'소형위성 여러 기를 같은 목적으로 묶어 운용해 같은 지역 재방문 주기를 크게 줄인다.'},
   {t:'큐브샛',s:'10cm 규격 초소형위성',d:'10cm 정육면체(1U)를 단위로 만드는 초소형 위성. 저비용이라 실증·교육에 널리 쓰인다.'},
-  // ── 지상국 · 통신 ──
+  ]},
+  {cat:'지상국 · 통신', items:[
   {t:'지상국',s:'위성과 교신하는 설비',d:'안테나와 송수신 장비로 위성 데이터를 받고 명령을 보내는 지상 거점. CONTEC의 핵심 사업이다.'},
   {t:'업링크',s:'지상 → 위성 전송',d:'지상국이 위성으로 명령이나 소프트웨어를 올려보내는 방향의 통신.'},
   {t:'다운링크',s:'위성 → 지상 전송',d:'위성이 관측 데이터와 상태 정보를 지상으로 내려보내는 방향의 통신.'},
@@ -3605,7 +3629,8 @@ const _MM_TERMS=[
   {t:'EIRP',s:'실효 송신 세기',d:'안테나가 실제로 뿜어내는 송신 전력의 세기를 나타내는 값.'},
   {t:'GSaaS',s:'지상국 구독 서비스',d:'전 세계 지상국을 빌려 쓰는 서비스. 위성 사업자가 설비 투자 없이 교신할 수 있게 해준다.'},
   {t:'지상 세그먼트',s:'지상 시스템 전체',d:'지상국·관제센터·데이터 처리까지 지상에 있는 시스템 전체를 뜻한다.'},
-  // ── 발사 · 우주선 ──
+  ]},
+  {cat:'발사 · 우주선', items:[
   {t:'발사체',s:'위성을 올리는 로켓',d:'위성을 목표 궤도까지 실어 나르는 로켓. 한국은 누리호를 독자 개발했다.'},
   {t:'페이로드',s:'로켓이 싣는 화물',d:'발사체가 궤도로 올리는 위성·화물 등 실제 임무 대상을 뜻한다.'},
   {t:'페어링',s:'위성을 감싼 덮개',d:'발사 중 공기 마찰과 압력에서 위성을 지키는 로켓 앞부분 덮개. 대기권을 벗어나면 분리된다.'},
@@ -3617,7 +3642,8 @@ const _MM_TERMS=[
   {t:'발사창',s:'발사 가능한 시간대',d:'목표 궤도에 맞춰 발사가 허용되는 짧은 시간 구간. 놓치면 다음 창을 기다려야 한다.'},
   {t:'추력',s:'엔진이 밀어내는 힘',d:'로켓 엔진이 만들어내는 밀어내는 힘. 중력을 이겨야 이륙할 수 있다.'},
   {t:'우주정거장',s:'사람이 머무는 궤도시설',d:'궤도에서 사람이 장기 체류하며 실험하는 시설. 대표적으로 ISS가 있다.'},
-  // ── 위성 제작 · 시험 ──
+  ]},
+  {cat:'위성 제작 · 시험', items:[
   {t:'위성버스',s:'위성의 기본 몸체',d:'전력·통신·자세제어 등 공통 기능을 담당하는 위성의 플랫폼 부분.'},
   {t:'탑재체',s:'임무를 수행하는 장비',d:'카메라·레이더·중계기 등 위성이 실제 임무를 수행하는 핵심 장비.'},
   {t:'AIT',s:'조립·통합·시험',d:'Assembly, Integration & Test. 부품을 조립·통합하고 발사 전 성능을 검증하는 전 과정.'},
@@ -3628,7 +3654,8 @@ const _MM_TERMS=[
   {t:'플라이트 모델',s:'실제 발사되는 기체',d:'FM. 시험용 모델을 거쳐 최종적으로 우주로 올라가는 실기체.'},
   {t:'리던던시',s:'고장 대비 이중화',d:'핵심 장비를 두 벌 이상 두어 하나가 고장 나도 임무를 이어가게 하는 설계.'},
   {t:'방사선 내성',s:'우주 방사선 견딤',d:'우주 방사선에 부품이 손상되지 않도록 견디게 만드는 설계 요구조건.'},
-  // ── 데이터 · 활용 ──
+  ]},
+  {cat:'데이터 · 활용', items:[
   {t:'광학위성',s:'빛으로 촬영하는 위성',d:'가시광선을 받아 사진처럼 촬영하는 위성. 밤이나 구름이 끼면 촬영이 어렵다.'},
   {t:'SAR 위성',s:'전파 촬영, 밤·구름 OK',d:'합성개구레이더. 전파를 쏘아 지표를 촬영해 야간·악천후에도 관측할 수 있다.'},
   {t:'GSD',s:'픽셀 1개의 실제 크기',d:'Ground Sample Distance. 30cm급이면 영상 픽셀 하나가 지상 30cm에 해당한다.'},
@@ -3642,7 +3669,8 @@ const _MM_TERMS=[
   {t:'초분광',s:'수백 파장으로 촬영',d:'수백 개 좁은 파장대로 나눠 촬영해 작물 상태·수질 같은 성분까지 구분한다.'},
   {t:'다운스트림',s:'위성 데이터 활용산업',d:'위성이 보내온 데이터를 가공·분석해 서비스로 파는 산업 영역.'},
   {t:'업스트림',s:'위성 제조·발사 산업',d:'위성과 발사체를 만들고 쏘아 올리는 산업 영역.'},
-  // ── 산업 · 정책 ──
+  ]},
+  {cat:'산업 · 정책', items:[
   {t:'뉴스페이스',s:'민간 주도 우주산업',d:'정부 주도를 넘어 민간 기업이 개발과 투자를 이끄는 우주산업의 흐름.'},
   {t:'우주항공청',s:'한국 우주 전담기관',d:'KASA. 2024년 출범한 대한민국 우주항공 정책 전담 기관.'},
   {t:'우주쓰레기',s:'궤도에 남은 폐기물',d:'수명이 끝난 위성과 파편. 초속 7km로 돌아 작은 조각도 위성을 파괴할 수 있다.'},
@@ -3653,20 +3681,28 @@ const _MM_TERMS=[
   {t:'아르테미스',s:'유인 달 탐사 계획',d:'미국 주도의 국제 달 탐사 프로그램. 한국도 참여 약정에 서명했다.'},
   {t:'위성 인터넷',s:'저궤도 통신 군집',d:'수천 기의 저궤도 위성으로 전 세계 어디서나 인터넷을 제공하는 서비스.'},
   {t:'우주보험',s:'발사·운용 위험 보장',d:'발사 실패나 궤도상 고장으로 인한 손실을 보상하는 보험. 우주산업의 필수 인프라다.'},
+  ]},
 ];
+const _MM_TERMS=_MM_TERM_GROUPS.flatMap(g=>g.items.map(t=>({...t,c:g.cat})));
 
-// 스테이지 구성: 짝 수 / 그리드 열 수 / 제한 시간(초)
-const _MM_STAGES=[{pairs:6,cols:3,sec:60},{pairs:8,cols:4,sec:80},{pairs:10,cols:4,sec:100}];
+// 스테이지 구성: 짝 수 / 그리드 열 수 / 제한 시간(초) / peek: 시작 시 전체 공개 시간(초)
+//   짝이 많아질수록 외울 게 늘어나므로 공개 시간도 함께 늘린다.
+const _MM_STAGES=[{pairs:6,cols:3,sec:60,peek:10},{pairs:8,cols:4,sec:80,peek:15},{pairs:10,cols:4,sec:100,peek:20}];
 const _MM_TOTAL_PAIRS=_MM_STAGES.reduce((s,st)=>s+st.pairs,0); // 24
 
 let _mmCustomTerms=[];     // 관리자가 추가한 용어
+let _mmDisabled=new Set(); // 관리자가 출제에서 끈 용어(t 기준)
+let _mmOverrides={};       // 관리자가 내용을 고친 기본 용어 { 원래용어명: {t,s,d} }
 let _mmPlayedToday=false;  // 하루 1회 제한
 let _mmCards=[], _mmStageIdx=0, _mmFirst=null, _mmLock=false, _mmRunning=false;
 let _mmScore=0, _mmPairs=0, _mmAttempts=0, _mmStagesCleared=0, _mmLearned=[];
 let _mmStagePairs=0, _mmStageAttempts=0; // 스테이지별 정확도 보너스 계산용
 let _mmTimer=null, _mmPreviewTimer=null, _mmNextTimer=null, _mmDeadline=0, _mmStageLimit=0;
 
-// ── 날짜 시드 PRNG (mulberry32) — 같은 날이면 전 직원이 같은 판을 받는다 ──
+// ── 시드 PRNG (mulberry32) ──
+//   시드 = 사번 + 날짜. 릴레이퀴즈처럼 사람마다 다른 문제가 나오되,
+//   새로고침하거나 다른 기기로 접속해도 그날 자기 판은 그대로다(다시 뽑기 불가).
+function _mmSeedKey(){return (app&&app.empNo)?String(app.empNo):'guest';}
 function _mmHashSeed(str){
   let h=1779033703^str.length;
   for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
@@ -3687,13 +3723,13 @@ function _mmShuffle(arr,rng){
   return a;
 }
 
-// 오늘의 용어 24개
+// 오늘의 용어 24개 — 사람마다 다르게
 //   단순히 매일 랜덤으로 24개를 뽑으면 어떤 용어는 자주, 어떤 용어는 거의 안 나온다(학습 편중).
 //   그래서 '풀 전체를 섞은 한 바퀴(cycle)'를 만들어 놓고 하루에 24개씩 순서대로 소비한다.
-//   → 용어 71개 기준 약 3일이면 전 용어가 한 번씩 노출되고, 그 뒤 새로 섞인 다음 바퀴가 시작된다.
-//   날짜만 알면 결과가 정해지므로 그날 모든 직원이 같은 판을 받는 성질은 그대로 유지된다.
+//   섞는 순서가 사번마다 달라서 같은 날이라도 직원끼리 서로 다른 용어를 받는다.
+//   → 각자 기준으로는 한 바퀴를 다 돌 때까지 같은 용어가 다시 나오지 않는다(전 용어 골고루 학습).
 function getMatchDailyTerms(){
-  const pool=[..._MM_TERMS,...(_mmCustomTerms||[])];
+  const pool=getMatchActiveTerms();
   if(pool.length<=_MM_TOTAL_PAIRS)return pool.slice(0,_MM_TOTAL_PAIRS); // 용어가 모자라면 있는 만큼
   const dayIdx=Math.floor(Date.parse(getTodayStr()+'T00:00:00Z')/86400000);
   const start=dayIdx*_MM_TOTAL_PAIRS;
@@ -3702,7 +3738,7 @@ function getMatchDailyTerms(){
   const out=[], used=new Set();
   let guard=0;
   while(out.length<_MM_TOTAL_PAIRS&&guard++<20){
-    const shuffled=_mmShuffle(pool,_mmRng(_mmHashSeed('mm-cycle-'+cycle)));
+    const shuffled=_mmShuffle(pool,_mmRng(_mmHashSeed('mm-cycle-'+_mmSeedKey()+'-'+cycle)));
     for(let i=off;i<shuffled.length&&out.length<_MM_TOTAL_PAIRS;i++){
       const t=shuffled[i];
       if(used.has(t.t))continue; // 바퀴 경계에서 같은 용어가 두 번 나오지 않도록
@@ -3713,10 +3749,33 @@ function getMatchDailyTerms(){
   return out;
 }
 
+// 관리자 설정(추가·수정·끔)을 반영한 '전체 용어 목록'. 관리 화면과 출제가 같은 함수를 본다.
+//   key 는 원래 용어명(수정 전 t)이라 내용을 고쳐도 끔/수정 설정이 그대로 따라간다.
+function getMatchAllTerms(){
+  const base=_MM_TERMS.map(t=>{
+    const ov=_mmOverrides&&_mmOverrides[t.t];
+    return {...t, ...(ov||{}), key:t.t, custom:false, edited:!!ov, on:!_mmDisabled.has(t.t)};
+  });
+  const custom=(_mmCustomTerms||[]).map((t,i)=>({...t, c:'추가 용어', key:t.t, custom:true, idx:i, edited:false, on:!_mmDisabled.has(t.t)}));
+  return [...base,...custom];
+}
+function getMatchActiveTerms(){
+  return getMatchAllTerms().filter(t=>t.on).map(({t,s,d})=>({t,s,d}));
+}
+
+// 용어 관련 설정 3종(추가 용어 / 끈 용어 / 수정 내용)을 한 번에 읽는다.
 async function loadMatchCustomTerms(){
-  const rows=await SB.get('app_settings','key=eq.match_custom_terms');
-  try{_mmCustomTerms=(rows.length&&rows[0].value)?JSON.parse(rows[0].value):[];}
+  const [cRows,dRows,oRows]=await Promise.all([
+    SB.get('app_settings','key=eq.match_custom_terms'),
+    SB.get('app_settings','key=eq.match_disabled_terms'),
+    SB.get('app_settings','key=eq.match_term_overrides')
+  ]);
+  try{_mmCustomTerms=(cRows.length&&cRows[0].value)?JSON.parse(cRows[0].value):[];}
   catch(e){_mmCustomTerms=[];}
+  try{_mmDisabled=new Set((dRows.length&&dRows[0].value)?JSON.parse(dRows[0].value):[]);}
+  catch(e){_mmDisabled=new Set();}
+  try{_mmOverrides=(oRows.length&&oRows[0].value)?JSON.parse(oRows[0].value):{};}
+  catch(e){_mmOverrides={};}
   return _mmCustomTerms;
 }
 
@@ -3731,7 +3790,7 @@ async function loadMatchPage(){
   await loadMatchCustomTerms();
   const label=document.getElementById('mm-today-label');
   if(label){
-    const pool=_MM_TERMS.length+(_mmCustomTerms?_mmCustomTerms.length:0);
+    const pool=getMatchActiveTerms().length;
     const d=new Date();
     label.textContent=`${d.getMonth()+1}월 ${d.getDate()}일 출제 · 전체 용어 ${pool}개 중 24개`;
   }
@@ -3854,8 +3913,8 @@ function mmBuildStage(idx){
   const offset=_MM_STAGES.slice(0,idx).reduce((s,st)=>s+st.pairs,0);
   const terms=daily.slice(offset,offset+stage.pairs);
 
-  // 카드 배치도 날짜 시드 기반 — 같은 날이면 모두가 같은 자리에서 시작
-  const rng=_mmRng(_mmHashSeed('mm-board-'+getTodayStr()+'-'+idx));
+  // 카드 배치도 사번+날짜 시드 — 사람마다 자리가 다르고, 새로고침해도 자기 배치는 그대로
+  const rng=_mmRng(_mmHashSeed('mm-board-'+_mmSeedKey()+'-'+getTodayStr()+'-'+idx));
   const cards=[];
   terms.forEach((t,pid)=>{
     cards.push({pid,type:'term',text:t.t,term:t});
@@ -3884,22 +3943,31 @@ function mmBuildStage(idx){
       </div>
     </div>`).join('');
 
-  // 3초 미리보기 → 뒤집고 시작
-  let cnt=3;
+  // 전체 공개(미리보기) → 뒤집고 시작. 공개 시간은 스테이지마다 다르다(6짝 10초 / 8짝 15초 / 10짝 20초)
+  //   다 외운 사람이 기다릴 필요는 없으니 '바로 시작' 버튼으로 건너뛸 수 있다.
+  //   제한시간은 공개가 끝난 뒤부터 흐르므로 건너뛰어도 손해·이득이 없다.
+  let cnt=stage.peek||10;
+  const skipBtn=document.getElementById('mm-peek-skip');
+  if(skipBtn)skipBtn.style.display='';
   mmSetLearn(`🔍 <b>${cnt}초</b> 안에 최대한 외우세요! (스테이지 ${idx+1} · ${stage.pairs}짝)`,'warn');
   clearInterval(_mmPreviewTimer);
   _mmPreviewTimer=setInterval(()=>{
     cnt--;
-    if(cnt<=0){
-      clearInterval(_mmPreviewTimer);_mmPreviewTimer=null;
-      document.querySelectorAll('#mm-grid .mm-card').forEach(el=>el.classList.remove('flipped'));
-      _mmLock=false;
-      mmSetLearn('카드를 뒤집어 <b style="color:#00eeff;">용어</b>와 <b style="color:#a27bff;">뜻</b>을 짝지으세요','info');
-      mmStartTimer(_MM_STAGES[idx].sec);
-    }else{
-      mmSetLearn(`🔍 <b>${cnt}초</b> 안에 최대한 외우세요! (스테이지 ${idx+1} · ${stage.pairs}짝)`,'warn');
-    }
+    if(cnt<=0){mmEndPeek();}
+    else{mmSetLearn(`🔍 <b>${cnt}초</b> 안에 최대한 외우세요! (스테이지 ${idx+1} · ${stage.pairs}짝)`,'warn');}
   },1000);
+}
+
+// 전체 공개 종료 — 카드를 덮고 제한시간을 시작한다 (시간이 다 됐을 때 / '바로 시작'을 눌렀을 때 공통)
+function mmEndPeek(){
+  if(!_mmPreviewTimer)return; // 이미 시작됐으면 무시 (버튼 연타 방지)
+  clearInterval(_mmPreviewTimer);_mmPreviewTimer=null;
+  const skipBtn=document.getElementById('mm-peek-skip');
+  if(skipBtn)skipBtn.style.display='none';
+  document.querySelectorAll('#mm-grid .mm-card').forEach(el=>el.classList.remove('flipped'));
+  _mmLock=false;
+  mmSetLearn('카드를 뒤집어 <b style="color:#00eeff;">용어</b>와 <b style="color:#a27bff;">뜻</b>을 짝지으세요','info');
+  mmStartTimer(_MM_STAGES[_mmStageIdx].sec);
 }
 
 function mmSetLearn(html,cls){
@@ -4003,6 +4071,8 @@ function stopMatchGame(){
   clearInterval(_mmTimer);_mmTimer=null;
   clearInterval(_mmPreviewTimer);_mmPreviewTimer=null;
   clearTimeout(_mmNextTimer);_mmNextTimer=null;
+  const skipBtn=document.getElementById('mm-peek-skip');
+  if(skipBtn)skipBtn.style.display='none';
 }
 
 function quitMatchGame(){
@@ -5326,6 +5396,7 @@ async function deleteTypingWord(themeKey, idx){
 async function loadMatchMgmt(){
   checkMatchDbStatus();
   await loadMatchCustomTerms();
+  _mmEditIdx=-1;
   renderMatchTermAdmin();
   renderMatchExcludeMgmt();
 }
@@ -5388,21 +5459,230 @@ async function toggleMatchExclude(empNo){
   showToast(nowExcluded?'🚫 순위에서 제외했습니다':'✅ 순위에 복구했습니다');
 }
 
+let _mmEditIdx=-1;        // 인라인 수정 중인 용어의 전체목록 인덱스 (-1 = 없음)
+let _mmClosedCats=new Set(); // 접어둔 카테고리
+let _mmTrashOpen=false;   // '삭제한 용어' 칸 펼침 여부
+
+function _mmEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// 전체 용어 목록(기본 71 + 추가)을 분야별로 렌더. 각 행에서 수정 / 삭제를 처리한다.
+//   기본 용어는 코드에 들어있어 진짜로 지울 수 없으므로 '삭제 목록'에 넣어 출제에서 빼고,
+//   실수로 지운 경우를 대비해 맨 아래 '삭제한 용어' 칸에서 되돌릴 수 있게 한다.
 function renderMatchTermAdmin(){
   const el=document.getElementById('match-term-list');
   if(!el)return;
-  const custom=_mmCustomTerms||[];
-  el.innerHTML=`
-    <div style="font-size:11px;color:var(--text-hint);margin-bottom:8px;">기본 용어 ${_MM_TERMS.length}개 · 추가 용어 ${custom.length}개 (총 ${_MM_TERMS.length+custom.length}개 중 매일 24개 출제)</div>
-    ${custom.length?`<div class="card" style="padding:4px 6px;">
-      ${custom.map((t,i)=>`<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 8px;${i<custom.length-1?'border-bottom:1px solid var(--border);':''}">
+  const q=(document.getElementById('match-term-search')?.value||'').trim().toLowerCase();
+  const all=getMatchAllTerms().map((t,i)=>({...t,i}));
+  const live=all.filter(t=>t.on), gone=all.filter(t=>!t.on);
+  const match=t=>(t.t+' '+t.s+' '+t.d).toLowerCase().includes(q);
+  const shown=q?live.filter(match):live;
+
+  const cats=[];
+  shown.forEach(t=>{if(!cats.includes(t.c))cats.push(t.c);});
+
+  const short=live.length<_MM_TOTAL_PAIRS;
+  const head=`<div style="font-size:11px;color:var(--text-hint);margin-bottom:8px;line-height:1.6;">
+      <b style="color:${short?'#ff6b6b':'#00ff88'};">출제 용어 ${live.length}개</b> (기본 ${live.filter(t=>!t.custom).length} · 추가 ${live.filter(t=>t.custom).length})${gone.length?` · 삭제 ${gone.length}개`:''} — 매일 ${_MM_TOTAL_PAIRS}개 출제
+      ${short?`<br><b style="color:#ff6b6b;">⚠️ 출제에는 최소 ${_MM_TOTAL_PAIRS}개가 필요합니다. 용어를 추가하거나 삭제한 용어를 복구해주세요.</b>`:''}
+      ${q?`<br>검색 결과 ${shown.length}개`:''}
+    </div>`;
+
+  const body=shown.length?cats.map(cat=>{
+    const rows=shown.filter(t=>t.c===cat);
+    const closed=!q&&_mmClosedCats.has(cat);
+    return `<div style="margin-bottom:12px;">
+      <div onclick="toggleMatchTermCat('${_mmEsc(cat).replace(/'/g,"\\'")}')" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:7px 10px;background:rgba(0,200,255,0.07);border:1px solid rgba(0,200,255,0.18);border-radius:10px;${closed?'':'border-bottom-left-radius:0;border-bottom-right-radius:0;'}">
+        <span style="font-size:12px;font-weight:800;color:#00eeff;">${_mmEsc(cat)}</span>
+        <span style="font-size:11px;color:var(--text-hint);">${rows.length}개 <span style="color:#00eeff;">${closed?'▾':'▴'}</span></span>
+      </div>
+      ${closed?'':`<div class="card" style="padding:4px 6px;border-top-left-radius:0;border-top-right-radius:0;margin-top:-1px;">
+        ${rows.map((t,ri)=>_mmTermRow(t,ri<rows.length-1)).join('')}
+      </div>`}
+    </div>`;
+  }).join(''):'<div class="card" style="font-size:12px;color:var(--text-hint);text-align:center;padding:16px;">검색 결과가 없습니다.</div>';
+
+  el.innerHTML=head+body+_mmTrashSection(gone);
+}
+
+// 삭제한 용어 보관함 — 되돌릴 수 있게 목록으로 남겨둔다
+function _mmTrashSection(gone){
+  if(!gone.length)return '';
+  const closed=!_mmTrashOpen;
+  return `<div style="margin-top:16px;">
+    <div onclick="toggleMatchTrash()" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:7px 10px;background:rgba(244,67,54,0.07);border:1px solid rgba(244,67,54,0.2);border-radius:10px;${closed?'':'border-bottom-left-radius:0;border-bottom-right-radius:0;'}">
+      <span style="font-size:12px;font-weight:800;color:#ff6b6b;">🗑️ 삭제한 용어</span>
+      <span style="font-size:11px;color:var(--text-hint);">${gone.length}개 <span style="color:#ff6b6b;">${closed?'▾':'▴'}</span></span>
+    </div>
+    ${closed?'':`<div class="card" style="padding:4px 6px;border-top-left-radius:0;border-top-right-radius:0;margin-top:-1px;">
+      ${gone.map((t,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 8px;${i<gone.length-1?'border-bottom:1px solid var(--border);':''}opacity:0.6;">
         <div style="min-width:0;">
-          <div style="font-size:12px;font-weight:800;color:#00eeff;">${t.t} <span style="font-size:11px;font-weight:600;color:var(--purple);">— ${t.s}</span></div>
-          <div style="font-size:11px;color:var(--text-hint);margin-top:3px;line-height:1.5;word-break:keep-all;">${t.d}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-sub);text-decoration:line-through;">${_mmEsc(t.t)} <span style="font-size:11px;font-weight:600;color:var(--text-hint);">— ${_mmEsc(t.s)}</span></div>
+          <div style="font-size:10px;color:var(--text-hint);margin-top:2px;">${_mmEsc(t.c)}</div>
         </div>
-        <button onclick="deleteMatchTerm(${i})" style="flex-shrink:0;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid rgba(244,67,54,0.4);background:rgba(244,67,54,0.12);color:#ff6b6b;">삭제</button>
+        <button onclick="restoreMatchTerm(${t.i})" style="flex-shrink:0;font-size:11px;font-weight:700;padding:5px 12px;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid rgba(0,255,136,0.4);background:rgba(0,255,136,0.12);color:#00ff88;white-space:nowrap;">↩️ 복구</button>
       </div>`).join('')}
-    </div>`:'<div class="card" style="font-size:12px;color:var(--text-hint);text-align:center;padding:16px;">추가한 용어가 없습니다. 기본 용어 '+_MM_TERMS.length+'개로 출제됩니다.</div>'}`;
+    </div>`}
+  </div>`;
+}
+
+function _mmTermRow(t,divider){
+  const bd=divider?'border-bottom:1px solid var(--border);':'';
+  if(_mmEditIdx===t.i){
+    const inp='width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(0,200,255,0.35);border-radius:9px;color:#fff;font-family:inherit;font-size:13px;outline:none;';
+    return `<div style="padding:10px 8px;${bd}">
+      <input type="text" id="mm-edit-t" value="${_mmEsc(t.t)}" maxlength="20" placeholder="용어" style="${inp}">
+      <input type="text" id="mm-edit-s" value="${_mmEsc(t.s)}" maxlength="16" placeholder="뜻 (짧게, 12자 이내)" style="${inp}">
+      <textarea id="mm-edit-d" maxlength="120" rows="2" placeholder="자세한 설명" style="${inp}resize:vertical;">${_mmEsc(t.d)}</textarea>
+      <div style="display:flex;gap:6px;">
+        <button onclick="saveMatchTermEdit(${t.i})" style="flex:1;font-size:12px;font-weight:700;padding:8px 0;border-radius:9px;cursor:pointer;font-family:inherit;border:none;background:linear-gradient(135deg,#00b8d4,#00c853);color:#fff;">💾 저장</button>
+        <button onclick="cancelMatchTermEdit()" style="flex:1;font-size:12px;font-weight:700;padding:8px 0;border-radius:9px;cursor:pointer;font-family:inherit;border:1px solid var(--border);background:rgba(255,255,255,0.05);color:var(--text-sub);">취소</button>
+        ${t.edited?`<button onclick="resetMatchTermEdit(${t.i})" style="flex:1;font-size:12px;font-weight:700;padding:8px 0;border-radius:9px;cursor:pointer;font-family:inherit;border:1px solid rgba(255,193,7,0.4);background:rgba(255,193,7,0.12);color:var(--gold);">↩️ 원래대로</button>`:''}
+      </div>
+    </div>`;
+  }
+  return `<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 8px;${bd}">
+    <div style="min-width:0;">
+      <div style="font-size:12px;font-weight:800;color:#00eeff;">${_mmEsc(t.t)} <span style="font-size:11px;font-weight:600;color:var(--purple);">— ${_mmEsc(t.s)}</span>${t.custom?' <span style="font-size:9px;font-weight:800;color:#00ff88;">추가</span>':''}${t.edited?' <span style="font-size:9px;font-weight:800;color:var(--gold);">수정됨</span>':''}</div>
+      <div style="font-size:11px;color:var(--text-hint);margin-top:3px;line-height:1.5;word-break:keep-all;">${_mmEsc(t.d)}</div>
+    </div>
+    <div style="flex-shrink:0;display:flex;flex-direction:column;gap:4px;">
+      <button onclick="startMatchTermEdit(${t.i})" style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid rgba(0,200,255,0.35);background:rgba(0,200,255,0.1);color:#00eeff;white-space:nowrap;">수정</button>
+      <button onclick="deleteMatchTermAt(${t.i})" style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid rgba(244,67,54,0.4);background:rgba(244,67,54,0.12);color:#ff6b6b;white-space:nowrap;">삭제</button>
+    </div>
+  </div>`;
+}
+
+function toggleMatchTermCat(cat){
+  if(_mmClosedCats.has(cat))_mmClosedCats.delete(cat);else _mmClosedCats.add(cat);
+  renderMatchTermAdmin();
+}
+function toggleMatchTrash(){_mmTrashOpen=!_mmTrashOpen;renderMatchTermAdmin();}
+
+function startMatchTermEdit(i){_mmEditIdx=i;renderMatchTermAdmin();}
+function cancelMatchTermEdit(){_mmEditIdx=-1;renderMatchTermAdmin();}
+
+// 삭제 — 추가 용어는 목록에서 실제로 빼고, 기본 용어는 되돌릴 수 있게 '삭제 목록'에 넣는다
+async function deleteMatchTermAt(i){
+  const all=getMatchAllTerms();
+  const t=all[i];
+  if(!t)return;
+  if(all.filter(x=>x.on).length<=_MM_TOTAL_PAIRS){showToast(`⚠️ 출제에는 최소 ${_MM_TOTAL_PAIRS}개가 필요해요`);return;}
+  if(!confirm(`'${t.t}' 용어를 삭제할까요?${t.custom?'':'\n(기본 용어라 아래 🗑️ 삭제한 용어에서 복구할 수 있습니다)'}`))return;
+
+  if(t.custom){
+    const backup=[..._mmCustomTerms];
+    _mmCustomTerms.splice(t.idx,1);
+    const ok=await SB.upsert('app_settings',{key:'match_custom_terms',value:JSON.stringify(_mmCustomTerms)},'key');
+    if(!ok){_mmCustomTerms=backup;showToast('⚠️ 삭제에 실패했어요. 다시 시도해주세요');return;}
+  }else{
+    const backup=new Set(_mmDisabled);
+    _mmDisabled.add(t.key);
+    const ok=await SB.upsert('app_settings',{key:'match_disabled_terms',value:JSON.stringify([..._mmDisabled])},'key');
+    if(!ok){_mmDisabled=backup;showToast('⚠️ 삭제에 실패했어요. 다시 시도해주세요');return;}
+  }
+  _mmEditIdx=-1;
+  renderMatchTermAdmin();
+  showToast('🗑️ 삭제됨: '+t.t);
+}
+
+async function restoreMatchTerm(i){
+  const t=getMatchAllTerms()[i];
+  if(!t)return;
+  const backup=new Set(_mmDisabled);
+  _mmDisabled.delete(t.key);
+  const ok=await SB.upsert('app_settings',{key:'match_disabled_terms',value:JSON.stringify([..._mmDisabled])},'key');
+  if(!ok){_mmDisabled=backup;showToast('⚠️ 복구에 실패했어요. 다시 시도해주세요');return;}
+  renderMatchTermAdmin();
+  showToast('↩️ 복구됨: '+t.t);
+}
+
+async function saveMatchTermEdit(i){
+  const all=getMatchAllTerms();
+  const cur=all[i];
+  if(!cur)return;
+  const t=(document.getElementById('mm-edit-t')?.value||'').trim();
+  const s=(document.getElementById('mm-edit-s')?.value||'').trim();
+  const d=(document.getElementById('mm-edit-d')?.value||'').trim();
+  if(!t||!s||!d){showToast('⚠️ 용어·짧은 뜻·설명을 모두 입력해주세요');return;}
+  if(s.length>16){showToast('⚠️ 짧은 뜻은 16자 이내로 입력해주세요');return;}
+  if(all.some((x,xi)=>xi!==i&&x.t===t)){showToast('⚠️ 이미 있는 용어입니다');return;}
+
+  if(cur.custom){
+    const backup=[..._mmCustomTerms];
+    _mmCustomTerms[cur.idx]={t,s,d};
+    // 추가 용어는 t 자체가 끔 설정의 키라, 이름을 바꾸면 설정도 함께 옮겨준다
+    if(cur.key!==t&&_mmDisabled.has(cur.key)){_mmDisabled.delete(cur.key);_mmDisabled.add(t);}
+    const ok=await SB.upsert('app_settings',{key:'match_custom_terms',value:JSON.stringify(_mmCustomTerms)},'key');
+    if(!ok){_mmCustomTerms=backup;showToast('⚠️ 저장에 실패했어요. 다시 시도해주세요');return;}
+    if(cur.key!==t)await SB.upsert('app_settings',{key:'match_disabled_terms',value:JSON.stringify([..._mmDisabled])},'key');
+  }else{
+    const backup={..._mmOverrides};
+    _mmOverrides[cur.key]={t,s,d};
+    const ok=await SB.upsert('app_settings',{key:'match_term_overrides',value:JSON.stringify(_mmOverrides)},'key');
+    if(!ok){_mmOverrides=backup;showToast('⚠️ 저장에 실패했어요. 다시 시도해주세요');return;}
+  }
+  _mmEditIdx=-1;
+  renderMatchTermAdmin();
+  showToast('✅ 수정 저장됨: '+t);
+}
+
+async function resetMatchTermEdit(i){
+  const cur=getMatchAllTerms()[i];
+  if(!cur||cur.custom||!_mmOverrides[cur.key])return;
+  const backup={..._mmOverrides};
+  delete _mmOverrides[cur.key];
+  const ok=await SB.upsert('app_settings',{key:'match_term_overrides',value:JSON.stringify(_mmOverrides)},'key');
+  if(!ok){_mmOverrides=backup;showToast('⚠️ 저장에 실패했어요. 다시 시도해주세요');return;}
+  _mmEditIdx=-1;
+  renderMatchTermAdmin();
+  showToast('↩️ 기본 내용으로 되돌렸습니다');
+}
+
+function toggleMatchBulk(){
+  const w=document.getElementById('match-bulk-wrap');
+  const a=document.getElementById('match-bulk-arrow');
+  if(!w)return;
+  const open=w.style.display==='none';
+  w.style.display=open?'':'none';
+  if(a)a.textContent=open?'▴':'▾';
+}
+
+// 여러 줄을 한 번에 추가. 한 줄 = "용어 | 짧은뜻 | 설명" (탭 구분도 허용 — 엑셀 붙여넣기)
+async function addMatchTermsBulk(){
+  const ta=document.getElementById('match-bulk-text');
+  const out=document.getElementById('match-bulk-result');
+  const raw=(ta?.value||'').trim();
+  if(!raw){showToast('⚠️ 붙여넣을 내용을 입력해주세요');return;}
+
+  const existing=new Set(getMatchAllTerms().map(x=>x.t));
+  const added=[], skipped=[];
+  raw.split(/\r?\n/).forEach((line,li)=>{
+    const src=line.trim();
+    if(!src)return;
+    const parts=(src.includes('\t')?src.split('\t'):src.split('|')).map(v=>v.trim());
+    const [t,s,d]=parts;
+    const why=(!t||!s||!d||parts.length<3)?'칸이 3개가 아님'
+      :(s.length>16)?'짧은 뜻이 16자 초과'
+      :existing.has(t)?'이미 있는 용어':'';
+    if(why){skipped.push(`${li+1}번째 줄 "${src.slice(0,18)}${src.length>18?'…':''}" — ${why}`);return;}
+    existing.add(t);
+    added.push({t,s,d});
+  });
+
+  if(!added.length){
+    if(out)out.innerHTML=`<span style="color:#ff6b6b;">추가된 용어가 없습니다.</span><br><span style="color:var(--text-hint);">${skipped.map(_mmEsc).join('<br>')}</span>`;
+    showToast('⚠️ 추가된 용어가 없어요');
+    return;
+  }
+  const backup=[...(_mmCustomTerms||[])];
+  _mmCustomTerms=[...backup,...added];
+  const ok=await SB.upsert('app_settings',{key:'match_custom_terms',value:JSON.stringify(_mmCustomTerms)},'key');
+  if(!ok){_mmCustomTerms=backup;showToast('⚠️ 저장에 실패했어요. 다시 시도해주세요');return;}
+  if(ta)ta.value='';
+  if(out)out.innerHTML=`<span style="color:#00ff88;font-weight:700;">✅ ${added.length}개 추가됨</span>`
+    +(skipped.length?`<br><span style="color:var(--gold);">건너뜀 ${skipped.length}개</span><br><span style="color:var(--text-hint);">${skipped.map(_mmEsc).join('<br>')}</span>`:'');
+  renderMatchTermAdmin();
+  showToast(`✅ ${added.length}개 추가됨`);
 }
 
 async function addMatchTerm(){
@@ -5412,8 +5692,7 @@ async function addMatchTerm(){
   const t=(tEl?.value||'').trim(), s=(sEl?.value||'').trim(), d=(dEl?.value||'').trim();
   if(!t||!s||!d){showToast('⚠️ 용어·짧은 뜻·설명을 모두 입력해주세요');return;}
   if(s.length>16){showToast('⚠️ 짧은 뜻은 16자 이내로 입력해주세요');return;}
-  const all=[..._MM_TERMS,...(_mmCustomTerms||[])];
-  if(all.some(x=>x.t===t)){showToast('⚠️ 이미 있는 용어입니다');return;}
+  if(getMatchAllTerms().some(x=>x.t===t)){showToast('⚠️ 이미 있는 용어입니다');return;}
   _mmCustomTerms=[...(_mmCustomTerms||[]),{t,s,d}];
   const ok=await SB.upsert('app_settings',{key:'match_custom_terms',value:JSON.stringify(_mmCustomTerms)},'key');
   if(!ok){_mmCustomTerms.pop();showToast('⚠️ 저장에 실패했어요. 다시 시도해주세요');return;}
@@ -5422,16 +5701,6 @@ async function addMatchTerm(){
   showToast('✅ 용어 추가됨: '+t);
 }
 
-async function deleteMatchTerm(idx){
-  if(!_mmCustomTerms||!_mmCustomTerms[idx])return;
-  const removed=_mmCustomTerms[idx];
-  const backup=[..._mmCustomTerms];
-  _mmCustomTerms.splice(idx,1);
-  const ok=await SB.upsert('app_settings',{key:'match_custom_terms',value:JSON.stringify(_mmCustomTerms)},'key');
-  if(!ok){_mmCustomTerms=backup;showToast('⚠️ 삭제에 실패했어요. 다시 시도해주세요');return;}
-  renderMatchTermAdmin();
-  showToast('🗑️ 삭제됨: '+removed.t);
-}
 
 async function saveAttRewards(){
   const v10=document.getElementById('att-rw-10')?.value.trim()||'';
