@@ -927,7 +927,7 @@
         <div id="tg-home-best" style="font-size:10px;color:rgba(162,123,255,0.7);margin-top:4px;line-height:1.4;"></div>
         <div class="hc-action" style="color:var(--purple)">도전하기 →</div>
       </div>
-      <!-- 우주 용어 매치 카드 (기본 비공개 — 관리자가 공개 설정 시 노출) -->
+      <!-- 우주 용어 매치 카드 (2026-09-01 자동 공개 — FEATURE_DEFS 의 showFrom 참조) -->
       <div class="home-card" id="home-match-card" style="display:none;" onclick="switchPage('match')">
         <div class="hc-accent" style="background:linear-gradient(90deg,#00eeff,#00ff88)"></div>
         <div class="hc-icon">🛰️</div>
@@ -2558,18 +2558,45 @@ function closeMayWinners() {
 // ── 기능 공개 설정 ──
 // 게임을 추가/교체할 때는 여기에 한 줄만 추가하면 홈 카드·하단 메뉴·관리자 토글·미리보기가 함께 붙는다.
 //   key: app_settings.feature_visibility 안의 키 / def: 기본 공개 여부(신규 게임은 false 로 두고 준비되면 켤 것)
+//   showFrom / hideFrom: 'YYYY-MM-DD' 자동 전환 예약 — 그 날(현지 00:00)부터 자동으로 공개/비공개된다.
+//     · 예약이 발효되면 그 이전에 저장된 관리자 설정은 무시된다(그래야 미리 꺼둔 게임이 그날 자동으로 열린다).
+//     · 예약 발효일 이후에 관리자가 직접 저장하면 그 설정이 다시 우선한다.
 const FEATURE_DEFS = [
-  {key:'typing', icon:'⌨️', name:'타자왕',        page:'typing', nav:'nav-btn-typing', card:'home-typing-card', def:true},
-  {key:'match',  icon:'🛰️', name:'우주 용어 매치', page:'match',  nav:'nav-btn-match',  card:'home-match-card',  def:false},
+  {key:'typing', icon:'⌨️', name:'타자왕',        page:'typing', nav:'nav-btn-typing', card:'home-typing-card', def:true,  hideFrom:'2026-09-01'},
+  {key:'match',  icon:'🛰️', name:'우주 용어 매치', page:'match',  nav:'nav-btn-match',  card:'home-match-card',  def:false, showFrom:'2026-09-01'},
 ];
 
-function isFeatureVisible(cfg, f){
+// 예약 목록(발효일 오름차순)
+function featureSchedules(f){
+  const list = [];
+  if (f.showFrom) list.push({state:true,  since:f.showFrom});
+  if (f.hideFrom) list.push({state:false, since:f.hideFrom});
+  return list.sort((a,b)=> a.since < b.since ? -1 : a.since > b.since ? 1 : 0);
+}
+// 오늘 기준 이미 발효된 예약 중 가장 최근 것
+function activeFeatureSchedule(f, today){
+  const t = today || fmtLocalDate(new Date());
+  const done = featureSchedules(f).filter(s=>s.since <= t);
+  return done.length ? done[done.length-1] : null;
+}
+// 아직 오지 않은 다음 예약 (관리자 화면 안내용)
+function nextFeatureSchedule(f, today){
+  const t = today || fmtLocalDate(new Date());
+  return featureSchedules(f).find(s=>s.since > t) || null;
+}
+function fmtScheduleDate(s){
+  const p = s.split('-');
+  return Number(p[1]) + '월 ' + Number(p[2]) + '일';
+}
+
+function isFeatureVisible(cfg, f, today){
+  const sched = activeFeatureSchedule(f, today);
+  // 예약 발효일 이후에 관리자가 직접 저장했다면 관리자 설정이 우선
+  if (sched && !(cfg._savedAt && cfg._savedAt >= sched.since)) return sched.state;
   return f.def ? cfg[f.key] !== false : cfg[f.key] === true;
 }
 
-async function applyFeatureVisibility() {
-  const rows = await SB.get('app_settings', 'key=eq.feature_visibility');
-  const cfg = rows.length ? JSON.parse(rows[0].value || '{}') : {};
+function paintFeatureVisibility(cfg) {
   FEATURE_DEFS.forEach(f=>{
     const show = isFeatureVisible(cfg, f);
     const nav = document.getElementById(f.nav);
@@ -2579,6 +2606,21 @@ async function applyFeatureVisibility() {
   });
 }
 
+let _featureCfg = null; // 마지막으로 읽은 공개 설정 (날짜가 바뀌면 재계산에 재사용)
+
+async function applyFeatureVisibility() {
+  // 저장된 설정을 불러오기 전에 예약 기준으로 먼저 칠해, 전환일에 이전 게임 카드가 잠깐 보였다 사라지는 현상을 막는다
+  paintFeatureVisibility(_featureCfg || {});
+  const rows = await SB.get('app_settings', 'key=eq.feature_visibility');
+  _featureCfg = rows.length ? JSON.parse(rows[0].value || '{}') : {};
+  paintFeatureVisibility(_featureCfg);
+}
+
+// 앱을 켜둔 채로 자정을 넘겨도 전환일이 되면 반영되도록 복귀 시 재계산 (추가 조회 없음)
+document.addEventListener('visibilitychange', ()=>{
+  if (!document.hidden && _featureCfg && !app.isAdmin) paintFeatureVisibility(_featureCfg);
+});
+
 async function loadFeatureVisibilityAdmin() {
   const wrap = document.getElementById('feature-visibility-rows');
   if (!wrap) return;
@@ -2586,10 +2628,17 @@ async function loadFeatureVisibilityAdmin() {
   const cfg = rows.length ? JSON.parse(rows[0].value || '{}') : {};
   wrap.innerHTML = FEATURE_DEFS.map((f,i)=>{
     const on = isFeatureVisible(cfg, f);
+    // 예약 안내 — 아직 안 온 예약은 ‘예정’, 이미 발효된 예약은 ‘적용 중’
+    const nextSc = nextFeatureSchedule(f);
+    const actSc = activeFeatureSchedule(f);
+    const actLive = actSc && !(cfg._savedAt && cfg._savedAt >= actSc.since);
+    let note = '';
+    if (nextSc) note = `<div style="font-size:11px;color:#ffd166;margin-top:3px;">📅 ${fmtScheduleDate(nextSc.since)}부터 자동 ${nextSc.state?'공개':'비공개'} 예정</div>`;
+    else if (actLive) note = `<div style="font-size:11px;color:#00eeff;margin-top:3px;">📅 ${fmtScheduleDate(actSc.since)} 자동 ${actSc.state?'공개':'비공개'} 적용 중 — 직접 저장하면 관리자 설정이 우선됩니다</div>`;
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;${i<FEATURE_DEFS.length-1?'border-bottom:1px solid var(--border);':''}">
       <div>
         <div style="font-size:13px;font-weight:700;color:#fff;">${f.icon} ${f.name}</div>
-        <div style="font-size:11px;color:var(--text-hint);margin-top:2px;">홈 카드 및 하단 메뉴 표시 여부</div>
+        <div style="font-size:11px;color:var(--text-hint);margin-top:2px;">홈 카드 및 하단 메뉴 표시 여부</div>${note}
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
         <button onclick="adminPreviewFeature('${f.key}')" style="font-size:11px;padding:4px 10px;background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.3);border-radius:8px;color:#00eeff;cursor:pointer;font-family:inherit;white-space:nowrap;">👁️ 미리보기</button>
@@ -2608,9 +2657,12 @@ async function saveFeatureVisibility() {
     const el = document.getElementById('feat-'+f.key+'-visible');
     cfg[f.key] = el ? el.checked : f.def;
   });
+  cfg._savedAt = fmtLocalDate(new Date()); // 이 날짜 이전에 발효한 자동 전환 예약보다 관리자 설정을 우선시킨다
   const ok = await SB.upsert('app_settings', {key: 'feature_visibility', value: JSON.stringify(cfg)}, 'key');
   if (!ok) { showToast('⚠️ 저장에 실패했어요. 다시 시도해주세요'); return; }
+  _featureCfg = cfg;
   showToast('✅ 기능 공개 설정 저장됨');
+  loadFeatureVisibilityAdmin();
 }
 
 // ── 리포트 메모 ──
