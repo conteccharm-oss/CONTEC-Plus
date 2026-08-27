@@ -1263,18 +1263,19 @@
         </div>
       </div>
 
-      <!-- AI 생성 -->
+      <!-- AI 자동 출제 초안 -->
       <div class="as">
-        <div class="as-hdr" onclick="adminAccordion('quiz-ai')">
-          <span class="as-title">✨ AI 퀴즈 자동 생성</span>
-          <span class="as-sum">Groq 무료</span>
-          <span class="as-chev" id="as-chev-quiz-ai">▼</span>
+        <div class="as-hdr" onclick="adminAccordion('quiz-drafts')">
+          <span class="as-title">✨ AI 자동 출제</span>
+          <span class="as-sum" id="quiz-draft-count">초안 -건</span>
+          <span class="as-chev" id="as-chev-quiz-drafts">▼</span>
         </div>
-        <div class="as-body" id="as-body-quiz-ai">
+        <div class="as-body" id="as-body-quiz-drafts">
+          <div style="font-size:11px;color:var(--text-hint);line-height:1.7;margin-bottom:12px;">서버가 <b>매주 월요일 09:00</b> 자동으로 문제를 만들어 여기에 쌓아둡니다.<br>초안은 직원에게 보이지 않고, <b>✅ 확정</b>을 눌러야 실제 출제됩니다.</div>
           <div style="margin-bottom:10px;"><div style="font-size:11px;color:var(--text-hint);margin-bottom:6px;font-weight:600;">주제</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="ai-opt-btn active" data-group="topic" data-val="mixed" onclick="selectAIOpt(this)">🔀 혼합</button><button class="ai-opt-btn" data-group="topic" data-val="contec" onclick="selectAIOpt(this)">🛰️ CONTEC</button><button class="ai-opt-btn" data-group="topic" data-val="space_basics" onclick="selectAIOpt(this)">🌌 기초</button><button class="ai-opt-btn" data-group="topic" data-val="trending" onclick="selectAIOpt(this)">🔥 트렌드</button></div></div>
           <div style="margin-bottom:12px;"><div style="font-size:11px;color:var(--text-hint);margin-bottom:6px;font-weight:600;">유형</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="ai-opt-btn active" data-group="qtype" data-val="mixed" onclick="selectAIOpt(this)">🔀 혼합</button><button class="ai-opt-btn" data-group="qtype" data-val="subjective" onclick="selectAIOpt(this)">✏️ 주관식</button><button class="ai-opt-btn" data-group="qtype" data-val="multiple" onclick="selectAIOpt(this)">🔘 객관식</button></div></div>
           <div class="m-field" style="margin-bottom:12px;"><label style="font-size:11px;color:var(--text-hint);margin-bottom:6px;font-weight:600;display:block;">등록 대상 월</label><select id="q-ai-target-month" style="width:100%;padding:8px 10px;font-size:13px;font-family:inherit;border:1.5px solid var(--border);border-radius:8px;outline:none;background:var(--bg);color:var(--text);"></select></div>
-          <button id="quiz-ai-gen-btn" class="btn-main" style="background:linear-gradient(135deg,#5b21b6,#2563eb);margin-bottom:12px;" onclick="generateAIQuizzes()">🤖 생성하기</button>
+          <button id="quiz-ai-gen-btn" class="btn-main" style="background:linear-gradient(135deg,#5b21b6,#2563eb);margin-bottom:12px;" onclick="generateAIQuizzes()">🤖 지금 생성</button>
           <div id="quiz-ai-drafts"></div>
         </div>
       </div>
@@ -4579,6 +4580,12 @@ function populateWeekSelect(){
   }
 }
 
+// ── AI 자동 출제 초안 관리 ──
+// 서버(자체 API)가 /api/generate-quiz 에서 Claude 로 문제를 만들어
+// quiz_relay 에 is_active=false 로 넣어둔다. 여기서는 그 초안을 확정/제외만 한다.
+// 사용자 문제 풀 조회는 전부 is_active=eq.true 이므로 초안은 절대 노출되지 않는다.
+const QUIZ_GEN_ENDPOINT = '/api/generate-quiz';
+
 let _aiDrafts=[];
 
 function selectAIOpt(el){
@@ -4591,69 +4598,111 @@ function getAIOpt(group){
   return el?el.dataset.val:'mixed';
 }
 
+async function loadQuizDrafts(){
+  _aiDrafts=await SB.get('quiz_relay','is_active=eq.false&order=created_at.desc&limit=100');
+  renderAIDrafts();
+}
+
+// 아코디언을 열지 않아도 미검토 초안이 몇 건인지 헤더에 보여준다
+async function refreshQuizDraftCount(){
+  const el=document.getElementById('quiz-draft-count');
+  if(!el)return;
+  const rows=await SB.get('quiz_relay','is_active=eq.false&select=id&limit=200');
+  el.textContent=rows.length?`🔴 초안 ${rows.length}건`:'초안 없음';
+  el.style.color=rows.length?'var(--gold)':'';
+}
+
 async function generateAIQuizzes(){
   const btn=document.getElementById('quiz-ai-gen-btn');
   const container=document.getElementById('quiz-ai-drafts');
   if(!btn||!container)return;
   btn.disabled=true;btn.textContent='⏳ 생성 중...';
-  container.innerHTML='<div style="text-align:center;padding:20px;font-size:13px;color:var(--text-hint);">🤖 AI가 퀴즈를 생성하고 있습니다...<br><span style="font-size:11px;">약 10~20초 소요됩니다</span></div>';
+  container.innerHTML='<div style="text-align:center;padding:20px;font-size:13px;color:var(--text-hint);">🤖 문제를 만들고 있습니다...<br><span style="font-size:11px;">30초~1분 정도 걸립니다</span></div>';
   try{
-    const res=await fetch('https://ifytanvhskqmbvmjoohi.supabase.co/functions/v1/generate-quiz',{
+    const res=await fetch(QUIZ_GEN_ENDPOINT,{
       method:'POST',
-      headers:{'Authorization':'Bearer '+CONFIG.supabaseKey,'Content-Type':'application/json'},
-      body:JSON.stringify({topic:getAIOpt('topic'),quizType:getAIOpt('qtype')})
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        topic:getAIOpt('topic'),
+        quizType:getAIOpt('qtype'),
+        yearMonth:document.getElementById('q-ai-target-month')?.value||getYM(),
+        count:6,
+        source:'admin'
+      })
     });
-    const data=await res.json();
-    if(data.error||!data.quizzes){container.innerHTML=`<div style="color:var(--red);font-size:13px;padding:8px 0;">❌ 생성 실패: ${data.error||'알 수 없는 오류'}<br><span style="font-size:10px;color:var(--text-hint);word-break:break-all;">${JSON.stringify(data.gemini||data.raw||'').slice(0,500)}</span></div>`;return;}
-    _aiDrafts=data.quizzes;
-    renderAIDrafts();
+    if(res.status===404){
+      container.innerHTML='<div style="color:var(--red);font-size:13px;padding:8px 0;line-height:1.7;">❌ 서버에 자동 출제 기능이 아직 배포되지 않았습니다.<br><span style="font-size:11px;color:var(--text-hint);">서버 담당자에게 <b>supabase/QUIZ_AUTOGEN.md</b> 전달이 필요합니다.</span></div>';
+      return;
+    }
+    const data=await res.json().catch(()=>({error:'응답을 읽지 못했습니다 ('+res.status+')'}));
+    if(data.error){
+      container.innerHTML=`<div style="color:var(--red);font-size:13px;padding:8px 0;">❌ 생성 실패: ${data.error}</div>`;
+      return;
+    }
+    if(data.skipped){
+      showToast('⏭️ '+(data.reason||'생성 건너뜀'));
+    }else{
+      showToast(`✅ 초안 ${data.inserted||0}건 생성됨`);
+    }
+    await loadQuizDrafts();
+    refreshQuizDraftCount();
   }catch(e){
     container.innerHTML=`<div style="color:var(--red);font-size:13px;padding:8px 0;">❌ 오류: ${e.message}</div>`;
   }finally{
-    btn.disabled=false;btn.textContent='🤖 생성하기';
+    btn.disabled=false;btn.textContent='🤖 지금 생성';
   }
 }
 
 function renderAIDrafts(){
   const container=document.getElementById('quiz-ai-drafts');
   if(!container)return;
-  if(!_aiDrafts.length){container.innerHTML='';return;}
-  container.innerHTML=`<div style="font-size:12px;font-weight:700;color:var(--sky);margin-bottom:10px;">📋 생성된 퀴즈 ${_aiDrafts.length}개 — 원하는 문제를 확정하세요</div>`+
-  _aiDrafts.map((q,i)=>`<div id="ai-draft-${i}" style="background:rgba(162,123,255,0.07);border:1px solid rgba(162,123,255,0.25);border-radius:12px;padding:12px;margin-bottom:8px;">
+  if(!_aiDrafts.length){
+    container.innerHTML='<div style="font-size:12px;color:var(--text-hint);text-align:center;padding:16px 0;">검토할 초안이 없습니다</div>';
+    return;
+  }
+  container.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <span style="font-size:12px;font-weight:700;color:var(--sky);">📋 초안 ${_aiDrafts.length}건 — 확정할 문제를 고르세요</span>
+      <button onclick="confirmAllDrafts()" style="padding:4px 10px;background:rgba(0,200,100,0.15);color:var(--green);border:1px solid rgba(0,200,100,0.35);border-radius:8px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">전체 확정</button>
+    </div>`+
+  _aiDrafts.map(q=>`<div style="background:rgba(162,123,255,0.07);border:1px solid rgba(162,123,255,0.25);border-radius:12px;padding:12px;margin-bottom:8px;">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
       <div style="flex:1;min-width:0;">
-        <div style="font-size:10px;color:var(--purple);font-weight:700;margin-bottom:4px;">${q.quiz_type==='multiple'?'🔘 객관식':'✏️ 주관식'}</div>
+        <div style="font-size:10px;color:var(--purple);font-weight:700;margin-bottom:4px;">${q.quiz_type==='multiple'?'🔘 객관식':'✏️ 주관식'} · ${q.year_month||''}</div>
         <div style="font-size:13px;color:#fff;font-weight:600;line-height:1.5;word-break:break-word;">${q.question}</div>
         <div style="font-size:11px;color:var(--green);margin-top:5px;">정답: ${q.answer}</div>
         ${q.hint?`<div style="font-size:11px;color:var(--text-hint);margin-top:2px;">힌트: ${q.hint}</div>`:''}
         ${q.quiz_type==='multiple'?`<div style="font-size:11px;color:var(--text-sub);margin-top:4px;line-height:1.6;">보기: ${[q.option_a,q.option_b,q.option_c,q.option_d].filter(Boolean).join(' · ')}</div>`:''}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-        <button onclick="confirmDraftQuiz(${i})" style="padding:6px 11px;background:rgba(0,200,100,0.2);color:var(--green);border:1px solid rgba(0,200,100,0.4);border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">✅ 확정</button>
-        <button onclick="dismissDraftQuiz(${i})" style="padding:6px 11px;background:rgba(226,75,74,0.1);color:var(--red);border:1px solid rgba(226,75,74,0.3);border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">✕ 제외</button>
+        <button onclick="confirmDraftQuiz('${q.id}')" style="padding:6px 11px;background:rgba(0,200,100,0.2);color:var(--green);border:1px solid rgba(0,200,100,0.4);border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">✅ 확정</button>
+        <button onclick="dismissDraftQuiz('${q.id}')" style="padding:6px 11px;background:rgba(226,75,74,0.1);color:var(--red);border:1px solid rgba(226,75,74,0.3);border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">✕ 제외</button>
       </div>
     </div>
   </div>`).join('');
 }
 
-async function confirmDraftQuiz(idx){
-  const q=_aiDrafts[idx];
-  if(!q)return;
-  const targetMonth = document.getElementById('q-ai-target-month')?.value || getYM();
-  const ok=await SB.post('quiz_relay',{
-    year_month:targetMonth,week_key:null,scheduled_week:null,
-    question:q.question,answer:q.answer,hint:q.hint||null,
-    quiz_type:q.quiz_type,
-    option_a:q.option_a||null,option_b:q.option_b||null,option_c:q.option_c||null,option_d:q.option_d||null,
-    created_by:app.name,is_active:true
-  });
-  if(ok){showToast('✅ 문제 등록 완료!');dismissDraftQuiz(idx);loadQuizAdminList();}
-  else showToast('❌ 등록 실패');
+async function confirmDraftQuiz(id){
+  const ok=await SB.patch('quiz_relay',id,{is_active:true,created_by:'AI 자동출제 · '+app.name});
+  if(!ok){showToast('❌ 확정 실패');return;}
+  showToast('✅ 문제 확정 — 이제 출제됩니다');
+  _aiDrafts=_aiDrafts.filter(q=>q.id!==id);
+  renderAIDrafts();refreshQuizDraftCount();loadQuizAdminList();
 }
 
-function dismissDraftQuiz(idx){
-  _aiDrafts.splice(idx,1);
-  renderAIDrafts();
+async function confirmAllDrafts(){
+  if(!_aiDrafts.length)return;
+  if(!confirm(`초안 ${_aiDrafts.length}건을 모두 확정할까요?`))return;
+  const results=await Promise.all(_aiDrafts.map(q=>SB.patch('quiz_relay',q.id,{is_active:true,created_by:'AI 자동출제 · '+app.name})));
+  const failed=results.filter(r=>!r).length;
+  showToast(failed?`⚠️ ${results.length-failed}건 확정 · ${failed}건 실패`:`✅ ${results.length}건 모두 확정됨`);
+  await loadQuizDrafts();refreshQuizDraftCount();loadQuizAdminList();
+}
+
+async function dismissDraftQuiz(id){
+  const ok=await SB.del('quiz_relay',id);
+  if(!ok){showToast('❌ 제외 실패');return;}
+  _aiDrafts=_aiDrafts.filter(q=>q.id!==id);
+  renderAIDrafts();refreshQuizDraftCount();
 }
 
 async function registerQuiz(){
@@ -4858,10 +4907,13 @@ async function loadQuizAdminList(){
   if(nextBtn)nextBtn.style.opacity=isMax?'0.3':'1';
 
   // year_month 기준 직접 조회 (미배정 문제 포함)
-  const rows=await SB.get('quiz_relay','year_month=eq.'+ym+'&order=scheduled_week.asc,created_at.asc&limit=100');
+  // 초안(is_active=false)은 'AI 자동 출제' 섹션에서 따로 관리하므로 이력에서는 제외.
+  // is_active 가 NULL 인 예전 행도 이력에는 남아야 하므로 or 로 함께 잡는다
+  const rows=await SB.get('quiz_relay','year_month=eq.'+ym+'&or=(is_active.is.null,is_active.eq.true)&order=scheduled_week.asc,created_at.asc&limit=100');
 
   // 이번 달 등록 문제 수 표시
   if(isCurrent){
+    refreshQuizDraftCount();
     const countEl=document.getElementById('quiz-month-count');
     if(countEl)countEl.textContent=rows.length;
   }
@@ -5043,6 +5095,7 @@ function adminAccordion(id){
     if(id==='race-entries')loadAdminRaceEntries();
     if(id==='race-history')loadRaceHistory();
     if(id==='att-stats')loadAdminAttendance();
+    if(id==='quiz-drafts')loadQuizDrafts();
   }
 }
 

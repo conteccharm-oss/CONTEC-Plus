@@ -30,7 +30,7 @@ Edge Function 런타임 자체가 존재하지 않습니다.
 | `send-race-push/` | ✅ (2026-08 dedupe 로직 서버에 직접 반영됨) |
 | `send-employee-notify/` | 확인 필요 |
 | `auto-run-race/` | 확인 필요 |
-| `generate-quiz/` | 확인 필요 |
+| `generate-quiz/` | ❌ (미구현 — 사양: `supabase/QUIZ_AUTOGEN.md`) |
 | `process-scheduled-emails/` | 확인 필요 |
 | `send-qa-email/` | 확인 필요 |
 
