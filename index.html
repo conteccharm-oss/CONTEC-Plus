@@ -600,14 +600,26 @@
     .tg-theme-card:active{transform:scale(0.97);}
     .tg-theme-card.selected{border-color:var(--purple);background:rgba(162,123,255,0.15);box-shadow:0 0 12px rgba(162,123,255,0.3);}
 
-    /* MEMORY MATCH GAME (우주 용어 매치) */
+    /* SPACE MATCH GAME (우주 용어 기억력 게임) */
     .mm-hud{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:12px;padding:8px 14px;margin-bottom:8px;}
     .mm-hud-item{font-size:10px;color:var(--text-sub);text-align:center;}
     .mm-hud-val{font-family:'Outfit',sans-serif;font-size:17px;font-weight:900;line-height:1.2;}
     .mm-timebar{height:6px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;margin-bottom:9px;}
     .mm-timebar-fill{height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,#00eeff,#00ff88);transition:width 0.25s linear,background 0.3s;}
     .mm-timebar-fill.warn{background:linear-gradient(90deg,#ff9500,#ff3b30);}
-    .mm-grid{display:grid;gap:6px;margin-bottom:10px;}
+    /* 준비·공개(외우는 시간) 카운트다운 — 진행 중인 제한시간과 색으로 구분한다 */
+    .mm-timebar-fill.peek{background:linear-gradient(90deg,#ff9500,#ffd60a);}
+    .mm-hud-lab.peek{color:#ff9500;font-weight:800;}
+    /* 인라인 color 대신 id 규칙 — 클래스로 덮어쓸 수 있게 (인라인이 클래스보다 우선하므로) */
+    #mm-time{color:#00eeff;}
+    #mm-time.peek{color:#ff9500;}
+    #mm-time.peek.hurry{color:#ff3b30;}
+    /* 숫자가 바뀌는 매 초마다 한 번 튀게 해서 카운트다운이 눈에 들어오도록 */
+    .mm-hud-val.tick{animation:mmCountPop 0.45s cubic-bezier(0.2,0.9,0.3,1);}
+    @keyframes mmCountPop{0%{transform:scale(1.55);}60%{transform:scale(0.96);}100%{transform:scale(1);}}
+    /* 카드 영역은 길게 눌러 복사·저장하거나 드래그해 훔쳐보지 못하게 막는다 (캡처 방지 보조) */
+    .mm-grid{display:grid;gap:6px;margin-bottom:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+    .mm-grid img,.mm-card{-webkit-user-drag:none;}
     .mm-card{position:relative;aspect-ratio:3/4;perspective:600px;cursor:pointer;}
     .mm-card-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);}
     .mm-card.flipped .mm-card-inner{transform:rotateY(180deg);}
@@ -927,11 +939,11 @@
         <div id="tg-home-best" style="font-size:10px;color:rgba(162,123,255,0.7);margin-top:4px;line-height:1.4;"></div>
         <div class="hc-action" style="color:var(--purple)">도전하기 →</div>
       </div>
-      <!-- 우주 용어 매치 카드 (2026-09-01 자동 공개 — FEATURE_DEFS 의 showFrom 참조) -->
+      <!-- SPACE MATCH 카드 (2026-09-01 자동 공개 — FEATURE_DEFS 의 showFrom 참조) -->
       <div class="home-card" id="home-match-card" style="display:none;" onclick="switchPage('match')">
         <div class="hc-accent" style="background:linear-gradient(90deg,#00eeff,#00ff88)"></div>
         <div class="hc-icon">🛰️</div>
-        <div class="hc-label" style="color:rgba(180,240,255,0.92);display:flex;align-items:center;gap:4px;">우주 용어 매치 <span style="background:linear-gradient(135deg,#ff3b30,#ff9500);color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:6px;line-height:1;letter-spacing:0.5px;">NEW</span></div>
+        <div class="hc-label" style="color:rgba(180,240,255,0.92);display:flex;align-items:center;gap:4px;">SPACE MATCH <span style="background:linear-gradient(135deg,#ff3b30,#ff9500);color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:6px;line-height:1;letter-spacing:0.5px;">NEW</span></div>
         <div class="hc-desc" style="color:rgba(150,220,255,0.6);">기억력 게임 · 우주산업 공부</div>
         <div id="mm-home-best" style="font-size:10px;color:rgba(0,238,255,0.7);margin-top:4px;line-height:1.4;"></div>
         <div class="hc-action" style="color:#00eeff">도전하기 →</div>
@@ -1731,7 +1743,7 @@
       <div id="typing-theme-cards"></div>
     </div>
 
-    <!-- 우주 용어 매치 관리 탭 -->
+    <!-- SPACE MATCH 관리 탭 -->
     <div id="admin-tab-match-mgmt" style="display:none;">
       <div class="sec-title">🗄️ DB 준비 상태</div>
       <div id="match-db-status" class="card" style="margin-bottom:26px;font-size:12px;color:var(--text-hint);">확인 중...</div>
@@ -1941,10 +1953,10 @@
     </div>
   </div>
 
-  <!-- 우주 용어 매치 (기억력 게임) -->
+  <!-- SPACE MATCH (기억력 게임) -->
   <div class="page" id="page-match">
     <div class="month-banner" style="background:linear-gradient(135deg,#001624,#00394d);">
-      <div><div class="mb-sub">🛰️ 기억력 게임</div><div class="mb-title">우주 용어 매치</div></div>
+      <div><div class="mb-sub">🛰️ 우주 용어 기억력 게임</div><div class="mb-title">SPACE MATCH</div></div>
       <div class="mb-tag">이달 랭킹</div>
     </div>
 
@@ -1957,10 +1969,11 @@
           <div id="mm-today-label" style="font-size:11px;color:var(--text-hint);margin-top:4px;">불러오는 중...</div>
         </div>
         <div style="background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);border-radius:12px;padding:11px 13px;margin-bottom:1rem;font-size:11px;color:var(--text-sub);line-height:1.9;">
-          🔍 스테이지마다 <b style="color:#00eeff;">전체 공개 10 → 15 → 20초</b> — 그동안 외우세요<br>
+          🔍 스테이지마다 <b style="color:#00eeff;">3초 준비 → 전체 공개 10초</b> — 그동안 외우세요<br>
           🃏 카드를 뒤집어 <b style="color:#00eeff;">용어</b>와 <b style="color:var(--purple);">뜻</b>을 짝지으세요<br>
           🚀 스테이지 3개 (6짝 → 8짝 → 10짝) · 시간 안에 클리어<br>
-          🏆 남은 시간 + 정확도로 점수 · <b style="color:var(--gold);">하루 1회</b> 도전
+          🏆 남은 시간 + 정확도로 점수 · <b style="color:var(--gold);">하루 1회</b> 도전<br>
+          ⚠️ 공개 중 <b style="color:#ff9500;">다른 화면으로 나가면 즉시 종료</b>돼요
         </div>
         <div style="font-size:10px;color:var(--text-hint);text-align:center;margin-bottom:1rem;line-height:1.6;">※ 출제 용어와 카드 배치는 <b style="color:rgba(255,255,255,0.6);">사람마다 다르게</b> 나옵니다<br>(새로고침해도 오늘 내 문제는 그대로예요)</div>
         <button id="mm-start-btn" onclick="startMatchCountdown()" class="btn-main" style="background:linear-gradient(135deg,#00b8d4,#00c853);font-size:16px;font-weight:800;box-shadow:0 0 20px rgba(0,200,255,0.35);">🚀 도전 시작!</button>
@@ -1973,12 +1986,12 @@
     <div id="mm-game-area" style="display:none;">
       <div class="mm-hud">
         <div class="mm-hud-item">점수<div class="mm-hud-val" style="color:var(--gold);" id="mm-score">0</div></div>
-        <div class="mm-hud-item">남은 시간<div class="mm-hud-val" id="mm-time" style="color:#00eeff;">--</div></div>
+        <div class="mm-hud-item"><span class="mm-hud-lab" id="mm-time-label">남은 시간</span><div class="mm-hud-val" id="mm-time">--</div></div>
         <div class="mm-hud-item">스테이지<div class="mm-hud-val" style="color:#00ff88;"><span id="mm-stage">1</span>/3</div></div>
       </div>
       <div class="mm-timebar"><div class="mm-timebar-fill" id="mm-timebar-fill"></div></div>
       <div class="mm-stage-dots" id="mm-stage-dots"></div>
-      <div class="mm-grid" id="mm-grid"></div>
+      <div class="mm-grid" id="mm-grid" oncontextmenu="return false;"></div>
       <div class="mm-learn info" id="mm-learn">카드를 뒤집어 용어와 뜻을 짝지으세요</div>
       <!-- 전체 공개 시간이 남았을 때만 보이는 건너뛰기 버튼 -->
       <button id="mm-peek-skip" onclick="mmEndPeek()" style="display:none;width:100%;padding:11px;margin-bottom:8px;background:linear-gradient(135deg,#00b8d4,#00c853);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 0 16px rgba(0,200,255,0.3);">✅ 다 외웠어요! 바로 시작</button>
@@ -2017,7 +2030,7 @@
     <button class="nav-btn" onclick="switchPage('idea')"><div class="nav-icon">💡</div><div class="nav-label">아이디어</div></button>
     <button class="nav-btn" onclick="switchPage('race')"><div class="nav-icon">🎱</div><div class="nav-label">레이스</div></button>
     <button class="nav-btn" id="nav-btn-typing" onclick="switchPage('typing')"><div class="nav-icon">⌨️</div><div class="nav-label">타자왕</div></button>
-    <button class="nav-btn" id="nav-btn-match" style="display:none;" onclick="switchPage('match')"><div class="nav-icon">🛰️</div><div class="nav-label">용어매치</div></button>
+    <button class="nav-btn" id="nav-btn-match" style="display:none;" onclick="switchPage('match')"><div class="nav-icon">🛰️</div><div class="nav-label">SPACE MATCH</div></button>
     <button class="nav-btn" onclick="switchPage('faq')"><div class="nav-icon">❓</div><div class="nav-label">Q&amp;A</div></button>
     <button class="nav-btn" onclick="switchPage('mypage')"><div class="nav-icon">👤</div><div class="nav-label">마이페이지</div></button>
   </div>
@@ -2564,7 +2577,7 @@ function closeMayWinners() {
 //     · 예약 발효일 이후에 관리자가 직접 저장하면 그 설정이 다시 우선한다.
 const FEATURE_DEFS = [
   {key:'typing', icon:'⌨️', name:'타자왕',        page:'typing', nav:'nav-btn-typing', card:'home-typing-card', def:true,  hideFrom:'2026-09-01'},
-  {key:'match',  icon:'🛰️', name:'우주 용어 매치', page:'match',  nav:'nav-btn-match',  card:'home-match-card',  def:false, showFrom:'2026-09-01'},
+  {key:'match',  icon:'🛰️', name:'SPACE MATCH', page:'match',  nav:'nav-btn-match',  card:'home-match-card',  def:false, showFrom:'2026-09-01'},
 ];
 
 // 예약 목록(발효일 오름차순)
@@ -2994,7 +3007,7 @@ function switchPage(page){
   if(page==='typing')loadTypingPage();
   else stopTypingGame(); // 타자게임 이탈 시 게임 중단
   if(page==='match')loadMatchPage();
-  else stopMatchGame(); // 용어매치 이탈 시 타이머 정지
+  else stopMatchGame(); // SPACE MATCH 이탈 시 타이머 정지
 }
 
 // ── TYPING GAME ──
@@ -3641,7 +3654,7 @@ function quitTypingGame(){
 }
 
 // ══════════════════════════════════════════════════════════════
-//  MEMORY MATCH — 우주 용어 매치 (기억력 + 우주산업 학습)
+//  SPACE MATCH — 우주 용어 매칭 게임 (기억력 + 우주산업 학습)
 //  · 용어 카드 ↔ 뜻 카드를 짝짓는 신경쇠약 게임
 //  · 출제 용어와 카드 배치는 '사번 + 날짜 시드' 기반 — 릴레이퀴즈처럼 직원마다 다른 판을 받는다.
 //    시드가 고정이라 새로고침·기기 변경에도 그날 자기 판은 동일하다 (마음에 들 때까지 다시 뽑기 불가)
@@ -3739,8 +3752,9 @@ const _MM_TERM_GROUPS=[
 const _MM_TERMS=_MM_TERM_GROUPS.flatMap(g=>g.items.map(t=>({...t,c:g.cat})));
 
 // 스테이지 구성: 짝 수 / 그리드 열 수 / 제한 시간(초) / peek: 시작 시 전체 공개 시간(초)
-//   짝이 많아질수록 외울 게 늘어나므로 공개 시간도 함께 늘린다.
-const _MM_STAGES=[{pairs:6,cols:3,sec:60,peek:10},{pairs:8,cols:4,sec:80,peek:15},{pairs:10,cols:4,sec:100,peek:20}];
+//   공개 시간은 스테이지와 상관없이 10초로 통일한다. 3초는 카드가 많은 뒤 스테이지에서
+//   '보여주지도 않고 넘어갔다'는 체감을 줬고, 스테이지마다 다르면 리듬이 끊긴다는 피드백 반영.
+const _MM_STAGES=[{pairs:6,cols:3,sec:60,peek:10},{pairs:8,cols:4,sec:80,peek:10},{pairs:10,cols:4,sec:100,peek:10}];
 const _MM_TOTAL_PAIRS=_MM_STAGES.reduce((s,st)=>s+st.pairs,0); // 24
 
 let _mmCustomTerms=[];     // 관리자가 추가한 용어
@@ -3751,6 +3765,9 @@ let _mmCards=[], _mmStageIdx=0, _mmFirst=null, _mmLock=false, _mmRunning=false;
 let _mmScore=0, _mmPairs=0, _mmAttempts=0, _mmStagesCleared=0, _mmLearned=[];
 let _mmStagePairs=0, _mmStageAttempts=0; // 스테이지별 정확도 보너스 계산용
 let _mmTimer=null, _mmPreviewTimer=null, _mmNextTimer=null, _mmDeadline=0, _mmStageLimit=0;
+// 미리보기 카운트다운 상태 — phase: 'ready'(가린 채 준비) → 'show'(전체 공개)
+let _mmPeekPhase='', _mmPeekDeadline=0, _mmPeekLimit=0, _mmPeekShown=-1;
+const _MM_READY_SEC=3; // 스테이지에 들어서면 카드를 가린 채 3초를 세고 나서 공개한다
 
 // ── 시드 PRNG (mulberry32) ──
 //   시드 = 사번 + 날짜. 릴레이퀴즈처럼 사람마다 다른 문제가 나오되,
@@ -3979,9 +3996,8 @@ function mmBuildStage(idx){
 
   document.getElementById('mm-stage').textContent=idx+1;
   document.getElementById('mm-score').textContent=_mmScore;
-  // 미리보기 동안에도 이번 스테이지 제한시간이 보이도록 미리 초기화 (이전 판 값 잔류 방지)
+  // 준비·공개 동안에는 HUD 숫자와 시간바가 그 카운트다운을 대신 보여준다 (이전 판 값 잔류 방지)
   const timeEl=document.getElementById('mm-time');
-  if(timeEl)timeEl.textContent=stage.sec;
   const fillEl=document.getElementById('mm-timebar-fill');
   if(fillEl){fillEl.style.width='100%';fillEl.classList.remove('warn');}
   mmRenderStageDots();
@@ -3989,39 +4005,107 @@ function mmBuildStage(idx){
   const grid=document.getElementById('mm-grid');
   grid.style.gridTemplateColumns=`repeat(${stage.cols},1fr)`;
   grid.innerHTML=_mmCards.map((c,i)=>`
-    <div class="mm-card flipped" id="mm-c${i}" onclick="mmFlip(${i})">
+    <div class="mm-card" id="mm-c${i}" onclick="mmFlip(${i})">
       <div class="mm-card-inner">
         <div class="mm-face mm-face-back">🛰️</div>
         <div class="mm-face mm-face-front ${c.type}">${c.text}</div>
       </div>
     </div>`).join('');
 
-  // 전체 공개(미리보기) → 뒤집고 시작. 공개 시간은 스테이지마다 다르다(6짝 10초 / 8짝 15초 / 10짝 20초)
-  //   다 외운 사람이 기다릴 필요는 없으니 '바로 시작' 버튼으로 건너뛸 수 있다.
-  //   제한시간은 공개가 끝난 뒤부터 흐르므로 건너뛰어도 손해·이득이 없다.
-  let cnt=stage.peek||10;
+  // 스테이지 진입 → ①준비 3초(카드는 덮인 채) → ②전체 공개 10초 → ③덮고 제한시간 시작
+  //   화면에 들어서자마자 공개되면 볼 준비가 되기 전에 시간이 흘러버려서 준비 단계를 앞에 둔다.
+  //   카운트다운은 화면 위쪽 HUD 숫자 + 시간바로 보여준다. 아래 안내 배너에만 두면
+  //   카드가 20장인 3스테이지에서는 화면 밖으로 밀려 보이지 않는다.
   const skipBtn=document.getElementById('mm-peek-skip');
-  if(skipBtn)skipBtn.style.display='';
-  mmSetLearn(`🔍 <b>${cnt}초</b> 안에 최대한 외우세요! (스테이지 ${idx+1} · ${stage.pairs}짝)`,'warn');
-  clearInterval(_mmPreviewTimer);
-  _mmPreviewTimer=setInterval(()=>{
-    cnt--;
-    if(cnt<=0){mmEndPeek();}
-    else{mmSetLearn(`🔍 <b>${cnt}초</b> 안에 최대한 외우세요! (스테이지 ${idx+1} · ${stage.pairs}짝)`,'warn');}
-  },1000);
+  if(skipBtn)skipBtn.style.display='none'; // '바로 시작'은 공개가 시작된 뒤에만
+  const labEl=document.getElementById('mm-time-label');
+  if(labEl){labEl.textContent='공개까지';labEl.classList.add('peek');}
+  if(timeEl)timeEl.classList.add('peek');
+  if(fillEl)fillEl.classList.add('peek');
+  mmSetLearn(`🃏 잠시 후 카드가 <b>${stage.peek||10}초</b> 동안 공개됩니다 — 준비하세요! (스테이지 ${idx+1} · ${stage.pairs}짝)`,'warn');
+  mmStartPeekPhase('ready',_MM_READY_SEC);
 }
 
-// 전체 공개 종료 — 카드를 덮고 제한시간을 시작한다 (시간이 다 됐을 때 / '바로 시작'을 눌렀을 때 공통)
+// 준비/공개 카운트다운 시작 (공통)
+function mmStartPeekPhase(phase,sec){
+  _mmPeekPhase=phase;
+  _mmPeekLimit=sec;
+  _mmPeekDeadline=performance.now()+sec*1000;
+  _mmPeekShown=-1;
+  clearInterval(_mmPreviewTimer);
+  mmTickPeek();
+  _mmPreviewTimer=setInterval(mmTickPeek,100);
+}
+
+// 카운트다운 tick — 숫자는 1초 단위로, 시간바는 100ms 마다 부드럽게 줄인다.
+//   setInterval 로 1씩 빼면 탭이 백그라운드로 갔다 오거나 렌더가 밀릴 때 실제 시간과 어긋나므로
+//   제한시간(mmTickTimer)과 똑같이 '데드라인 기준'으로 남은 시간을 계산한다.
+function mmTickPeek(){
+  const remainMs=Math.max(0,_mmPeekDeadline-performance.now());
+  const remainSec=Math.ceil(remainMs/1000);
+  const tEl=document.getElementById('mm-time');
+  if(tEl&&remainSec!==_mmPeekShown){
+    _mmPeekShown=remainSec;
+    tEl.textContent=remainSec;
+    tEl.classList.toggle('hurry',_mmPeekPhase==='show'&&remainSec<=3);
+    tEl.classList.remove('tick');void tEl.offsetWidth;tEl.classList.add('tick'); // 매 초 애니메이션 재실행
+  }
+  const fill=document.getElementById('mm-timebar-fill');
+  if(fill)fill.style.width=Math.max(0,Math.min(100,remainMs/(_mmPeekLimit*1000)*100))+'%';
+  if(remainMs<=0){
+    if(_mmPeekPhase==='ready')mmShowPeek();
+    else mmEndPeek();
+  }
+}
+
+// 준비 끝 → 카드를 전부 공개하고 '외우는 시간' 카운트다운을 시작한다
+function mmShowPeek(){
+  const stage=_MM_STAGES[_mmStageIdx];
+  document.querySelectorAll('#mm-grid .mm-card').forEach(el=>el.classList.add('flipped'));
+  const skipBtn=document.getElementById('mm-peek-skip');
+  if(skipBtn)skipBtn.style.display=''; // 다 외운 사람은 건너뛸 수 있다(제한시간은 공개가 끝난 뒤부터라 손해 없음)
+  const labEl=document.getElementById('mm-time-label');
+  if(labEl)labEl.textContent='외우는 시간';
+  mmSetLearn(`🔍 지금 외우세요! 위 <b>외우는 시간</b>이 0이 되면 카드가 덮입니다 (스테이지 ${_mmStageIdx+1} · ${stage.pairs}짝)`,'warn');
+  mmStartPeekPhase('show',stage.peek||10);
+}
+
+// 전체 공개 종료 — 카드를 덮고 제한시간을 시작한다
+//   (시간이 다 됐을 때 / '바로 시작'을 눌렀을 때 / 공개 중 화면을 벗어났을 때 공통)
 function mmEndPeek(){
   if(!_mmPreviewTimer)return; // 이미 시작됐으면 무시 (버튼 연타 방지)
   clearInterval(_mmPreviewTimer);_mmPreviewTimer=null;
+  _mmPeekPhase='';
   const skipBtn=document.getElementById('mm-peek-skip');
   if(skipBtn)skipBtn.style.display='none';
+  mmResetPeekHud();
   document.querySelectorAll('#mm-grid .mm-card').forEach(el=>el.classList.remove('flipped'));
   _mmLock=false;
   mmSetLearn('카드를 뒤집어 <b style="color:#00eeff;">용어</b>와 <b style="color:#a27bff;">뜻</b>을 짝지으세요','info');
   mmStartTimer(_MM_STAGES[_mmStageIdx].sec);
 }
+
+// 준비/공개용 HUD 표시(라벨·색·애니메이션)를 원래대로 돌려놓는다
+function mmResetPeekHud(){
+  const labEl=document.getElementById('mm-time-label');
+  if(labEl){labEl.textContent='남은 시간';labEl.classList.remove('peek');}
+  const tEl=document.getElementById('mm-time');
+  if(tEl)tEl.classList.remove('peek','hurry','tick');
+  const fill=document.getElementById('mm-timebar-fill');
+  if(fill){fill.classList.remove('peek');fill.style.width='100%';}
+}
+
+// 캡처·엿보기 방지 — 카드가 공개된 상태에서 화면을 벗어나면 즉시 덮는다.
+//   웹에서 스크린샷 자체를 막을 수단은 없다. 대신 '캡처해두고 갤러리·다른 앱으로 넘어가 보면서
+//   맞히는' 경로를 끊고, 자리를 비운 사이 공개 화면이 그대로 남아 있지 않게 한다.
+//   (준비 단계에는 카드가 덮여 있어 캡처해도 얻을 게 없다)
+function mmGuardPeek(){
+  if(!_mmRunning||!_mmPreviewTimer||_mmPeekPhase!=='show')return;
+  mmEndPeek();
+  mmSetLearn('⚠️ 화면을 벗어나 공개가 종료됐습니다 — 기억나는 대로 짝을 맞춰보세요','warn');
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mmGuardPeek();});
+window.addEventListener('blur',mmGuardPeek);
 
 function mmSetLearn(html,cls){
   const el=document.getElementById('mm-learn');
@@ -4124,8 +4208,10 @@ function stopMatchGame(){
   clearInterval(_mmTimer);_mmTimer=null;
   clearInterval(_mmPreviewTimer);_mmPreviewTimer=null;
   clearTimeout(_mmNextTimer);_mmNextTimer=null;
+  _mmPeekPhase='';
   const skipBtn=document.getElementById('mm-peek-skip');
   if(skipBtn)skipBtn.style.display='none';
+  mmResetPeekHud();
 }
 
 function quitMatchGame(){
@@ -5497,7 +5583,7 @@ async function deleteTypingWord(themeKey, idx){
   showToast('🗑️ 삭제됨: '+word);
 }
 
-// ── 우주 용어 매치 관리 ──
+// ── SPACE MATCH 관리 ──
 async function loadMatchMgmt(){
   checkMatchDbStatus();
   await loadMatchCustomTerms();
@@ -5517,7 +5603,7 @@ async function checkMatchDbStatus(){
     status=r.status;
   }catch(e){status=0;}
   if(status>=200&&status<300){
-    el.innerHTML='<div style="font-size:12px;color:#00ff88;font-weight:700;">✅ game_scores 테이블 준비 완료</div><div style="font-size:11px;color:var(--text-hint);margin-top:6px;line-height:1.6;">기능 공개 설정에서 <b>🛰️ 우주 용어 매치</b>를 공개로 켜면 직원에게 노출됩니다.</div>';
+    el.innerHTML='<div style="font-size:12px;color:#00ff88;font-weight:700;">✅ game_scores 테이블 준비 완료</div><div style="font-size:11px;color:var(--text-hint);margin-top:6px;line-height:1.6;">기능 공개 설정에서 <b>🛰️ SPACE MATCH</b>를 공개로 켜면 직원에게 노출됩니다.</div>';
   }else{
     el.innerHTML='<div style="font-size:12px;color:#ff6b6b;font-weight:700;">❌ game_scores 테이블 없음 (응답 '+(status||'연결 실패')+')</div><div style="font-size:11px;color:var(--text-hint);margin-top:6px;line-height:1.7;">점수 저장이 되지 않습니다. 서버 관리자가 <b style="color:#00eeff;">supabase/game_scores.sql</b> 을 회사 Postgres에 한 번 실행해야 합니다.<br>실행 전까지는 <b>비공개</b>로 두세요.</div>';
   }
@@ -6636,7 +6722,7 @@ function drawJoinOrbit(canvas,W,H,CX,CY){
 const ADMIN_GROUPS = {
   pending: {tabs:['pending'], labels:[]},
   content: {tabs:['funny-all','idea-all','comment-mgmt'], labels:['😂 웃수저','💡 아이디어','💬 댓글관리']},
-  events:  {tabs:['quiz-mgmt','race-mgmt','typing-mgmt','match-mgmt'], labels:['🚀 퀴즈','🎱 레이스','⌨️ 타자왕','🛰️ 용어매치']},
+  events:  {tabs:['quiz-mgmt','race-mgmt','typing-mgmt','match-mgmt'], labels:['🚀 퀴즈','🎱 레이스','⌨️ 타자왕','🛰️ SPACE MATCH']},
   stats:   {tabs:['attendance','report','storage'], labels:['📅 출석현황','📊 월간리포트','💾 스토리지']},
   cfg:     {tabs:['faq','popup'], labels:['❓ FAQ','📢 설정']},
 };
@@ -6928,7 +7014,7 @@ async function loadMonthlyReport(){
   });
   const tgList=Object.values(tgBest).sort((a,b)=>b.score-a.score).slice(0,5);
 
-  // ── 우주 용어 매치: emp_no 기준 1인 최고점 (순위 제외 참여자 제거)
+  // ── SPACE MATCH: emp_no 기준 1인 최고점 (순위 제외 참여자 제거)
   const mmRows=await SB.get('game_scores','game_key=eq.match&year_month=eq.'+ym+'&order=score.desc&limit=500');
   const mmExRows=await SB.get('app_settings','key=eq.match_excluded');
   const mmExcluded=new Set(((mmExRows.length&&mmExRows[0].value)?JSON.parse(mmExRows[0].value):[]).map(String));
@@ -6982,7 +7068,7 @@ async function loadMonthlyReport(){
       </table>`:'<div style="color:var(--text-hint);font-size:12px;padding:8px 0;">이달 게임 기록 없음</div>'}
     </div>`},
     {key:'match', html:`<div class="rpt-section" id="rpt-sec-match">
-      <div class="rpt-section-title">🛰️ 우주 용어 매치 TOP5</div>
+      <div class="rpt-section-title">🛰️ SPACE MATCH TOP5</div>
       ${mmList.length?`<table class="rpt-table">
         <tr><th>순위</th><th>이름</th><th>최고점</th><th>맞춘 짝</th><th>정확도</th></tr>
         ${mmList.map((r,i)=>`<tr><td>${medals[i]||i+1+'위'}</td><td><b>${r.name}</b></td><td style="color:#f5c842;font-weight:700;">${r.score}점</td><td>${r.pairs}짝</td><td>${r.acc}%</td></tr>`).join('')}
@@ -7037,7 +7123,7 @@ async function loadMonthlyReport(){
   }
 
   // 항목 선택 토글 버튼
-  const TOGGLE_LABELS={quiz:'🚀 퀴즈',race:'🎱 레이스',att:'📅 출석체크',typing:'⌨️ 타자왕',match:'🛰️ 용어매치',funny:'😂 웃수저',idea:'💡 아이디어'};
+  const TOGGLE_LABELS={quiz:'🚀 퀴즈',race:'🎱 레이스',att:'📅 출석체크',typing:'⌨️ 타자왕',match:'🛰️ SPACE MATCH',funny:'😂 웃수저',idea:'💡 아이디어'};
   const toggleWrap=document.getElementById('rpt-section-toggles');
   if(toggleWrap){
     toggleWrap.style.display='block';

@@ -19,7 +19,7 @@
 -- 1) 테이블
 create table if not exists public.game_scores (
   id            bigserial primary key,
-  game_key      text        not null,              -- 'match' = 우주 용어 매치
+  game_key      text        not null,              -- 'match' = SPACE MATCH (우주 용어 매치)
   emp_no        text        not null,
   employee_name text,
   score         int         not null default 0,
@@ -50,7 +50,7 @@ grant usage, select on sequence public.game_scores_id_seq to anon, authenticated
 
 -- 4) 점수 조작 방지 — 게임별 상한 CHECK
 --    콘솔/REST API 로 직접 쏴도 공식상 불가능한 값은 DB가 거부한다.
---    'match'(우주 용어 매치) 이론상 최대점 = 3,450점 → 4,000 상한.
+--    'match'(SPACE MATCH) 이론상 최대점 = 3,450점 → 4,000 상한.
 --    새 게임을 추가할 때 이 제약에 game_key 분기를 한 줄 추가하면 된다.
 alter table public.game_scores
   drop constraint if exists game_scores_bounds;

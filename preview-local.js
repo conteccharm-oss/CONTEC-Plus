@@ -184,7 +184,7 @@ server.listen(PORT, () => {
    관리자  사번 9999 / 암호 contec@admin
    직원    사번 1001 / 암호 1001
 
-   · 🛰️ 우주 용어 매치는 처음부터 공개 상태로 켜져 있습니다
+   · 🛰️ SPACE MATCH 는 처음부터 공개 상태로 켜져 있습니다
    · 폰 화면으로 보려면 F12 → 기기 툴바(Ctrl+Shift+M) → iPhone 선택
    · 하루 1회 제한을 풀고 다시 하려면 → http://localhost:${PORT}/reset
    · 종료: Ctrl+C  (서버 끄면 기록 초기화)
